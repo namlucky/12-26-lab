@@ -7,19 +7,6 @@
 
 window.LAB_1226_DOCUMENTS = [
   {
-    "id": "doc-1797965476024",
-    "subject": "toan",
-    "grade": 12,
-    "category": "ly-thuyet",
-    "title": "Tài liệu sưu tầm của ĐVĐ Chương 1 Khóa nền tảng",
-    "description": "Khóa nền tản",
-    "type": "PDF",
-    "size": "Thư mục Drive",
-    "updated": "23/12/2026",
-    "source": "drive",
-    "url": "https://drive.google.com/drive/u/0/folders/1uuIG8wJA3G_kRIV1VMdjU1phtlcAmJkN"
-  },
-  {
     "id": "local-tin-html5-cheatsheet",
     "subject": "tin",
     "grade": 12,
@@ -41,9 +28,9 @@ window.LAB_1226_DOCUMENTS = [
     "description": "Tài liệu tải trực tiếp từ kho 12/26 Lab (🌿 𝐓𝐓𝐒 – BUỔI 19 – CHUYÊN ĐỀ ĐOẠN VĂN, BÀI VĂN SO SÁNH 2 TÁC PHẨM TRUYỆN ❤.pdf).",
     "type": "PDF",
     "size": "14.89 MB",
-    "updated": "03/11/2026",
+    "updated": "23/12/2026",
     "source": "local",
-    "url": "docs/ngu-van/🌿 𝐓𝐓𝐒 – BUỔI 19 – CHUYÊN ĐỀ ĐOẠN VĂN, BÀI VĂN SO SÁNH 2 TÁC PHẨM TRUYỆN ❤.pdf"
+    "url": "docs/ngu-van/Phần viết văn giữa kì 1/🌿 𝐓𝐓𝐒 – BUỔI 19 – CHUYÊN ĐỀ ĐOẠN VĂN, BÀI VĂN SO SÁNH 2 TÁC PHẨM TRUYỆN ❤.pdf"
   },
   {
     "id": "local-ngu-van-ZG9jcy9uZ3",
@@ -54,9 +41,22 @@ window.LAB_1226_DOCUMENTS = [
     "description": "Tài liệu tải trực tiếp từ kho 12/26 Lab (🌿 𝐓𝐓𝐒 – BUỔI 23 – CHUYÊN ĐỀ SO SÁNH 2 TÁC PHẨM THƠ ❤.pdf).",
     "type": "PDF",
     "size": "9.59 MB",
-    "updated": "03/11/2026",
+    "updated": "23/12/2026",
     "source": "local",
-    "url": "docs/ngu-van/🌿 𝐓𝐓𝐒 – BUỔI 23 – CHUYÊN ĐỀ SO SÁNH 2 TÁC PHẨM THƠ ❤.pdf"
+    "url": "docs/ngu-van/Phần viết văn giữa kì 1/🌿 𝐓𝐓𝐒 – BUỔI 23 – CHUYÊN ĐỀ SO SÁNH 2 TÁC PHẨM THƠ ❤.pdf"
+  },
+  {
+    "id": "doc-1797965476024",
+    "subject": "toan",
+    "grade": 12,
+    "category": "ly-thuyet",
+    "title": "Tài liệu sưu tầm của ĐVĐ Chương 1 Khóa nền tảng",
+    "description": "Khóa nền tản",
+    "type": "PDF",
+    "size": "Thư mục Drive",
+    "updated": "23/12/2026",
+    "source": "drive",
+    "url": "https://drive.google.com/drive/u/0/folders/1uuIG8wJA3G_kRIV1VMdjU1phtlcAmJkN"
   },
   {
     "id": "doc-1797963917550",
