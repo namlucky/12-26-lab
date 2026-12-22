@@ -33,6 +33,32 @@ window.LAB_1226_DOCUMENTS = [
     "url": "docs/tin/Bang-Tra-Cuu-Nhanh-HTML5-12-26-Lab.html"
   },
   {
+    "id": "local-ngu-van-ZG9jcy9uZ3",
+    "subject": "ngu-van",
+    "grade": 12,
+    "category": "ly-thuyet",
+    "title": "🌿 𝐓𝐓𝐒 – BUỔI 19 – CHUYÊN ĐỀ ĐOẠN VĂN, BÀI VĂN SO SÁNH 2 TÁC PHẨM TRUYỆN ❤",
+    "description": "Tài liệu tải trực tiếp từ kho 12/26 Lab (🌿 𝐓𝐓𝐒 – BUỔI 19 – CHUYÊN ĐỀ ĐOẠN VĂN, BÀI VĂN SO SÁNH 2 TÁC PHẨM TRUYỆN ❤.pdf).",
+    "type": "PDF",
+    "size": "14.89 MB",
+    "updated": "03/11/2026",
+    "source": "local",
+    "url": "docs/ngu-van/🌿 𝐓𝐓𝐒 – BUỔI 19 – CHUYÊN ĐỀ ĐOẠN VĂN, BÀI VĂN SO SÁNH 2 TÁC PHẨM TRUYỆN ❤.pdf"
+  },
+  {
+    "id": "local-ngu-van-ZG9jcy9uZ3",
+    "subject": "ngu-van",
+    "grade": 12,
+    "category": "ly-thuyet",
+    "title": "🌿 𝐓𝐓𝐒 – BUỔI 23 – CHUYÊN ĐỀ SO SÁNH 2 TÁC PHẨM THƠ ❤",
+    "description": "Tài liệu tải trực tiếp từ kho 12/26 Lab (🌿 𝐓𝐓𝐒 – BUỔI 23 – CHUYÊN ĐỀ SO SÁNH 2 TÁC PHẨM THƠ ❤.pdf).",
+    "type": "PDF",
+    "size": "9.59 MB",
+    "updated": "03/11/2026",
+    "source": "local",
+    "url": "docs/ngu-van/🌿 𝐓𝐓𝐒 – BUỔI 23 – CHUYÊN ĐỀ SO SÁNH 2 TÁC PHẨM THƠ ❤.pdf"
+  },
+  {
     "id": "doc-1797963917550",
     "subject": "toan",
     "grade": 12,
