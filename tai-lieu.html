@@ -207,7 +207,18 @@
     </div>
   </footer>
 
-  <script src="js/documents-data.js?v=2"></script>
-  <script src="js/documents.js?v=2"></script>
+  <!-- Tự động tải bản documents-data.js mới nhất (không bị kẹt cache trình duyệt!) -->
+  <script>
+    (function () {
+      var dataScript = document.createElement("script");
+      dataScript.src = "js/documents-data.js?t=" + Date.now();
+      dataScript.onload = dataScript.onerror = function () {
+        var appScript = document.createElement("script");
+        appScript.src = "js/documents.js?v=3";
+        document.body.appendChild(appScript);
+      };
+      document.body.appendChild(dataScript);
+    })();
+  </script>
 </body>
 </html>

@@ -185,7 +185,7 @@
         openUrl: `https://drive.google.com/file/d/${fileId}/view`
       };
     }
-    const isDriveFolder = /drive\.google\.com\/drive\/folders\//i.test(url);
+    const isDriveFolder = /drive\.google\.com\/drive\/(?:u\/\d+\/)?folders\//i.test(url);
     return {
       isDriveFile: false,
       isDriveFolder,
