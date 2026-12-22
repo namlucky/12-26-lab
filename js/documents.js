@@ -104,25 +104,42 @@
   let failedAttempts = 0;
   let lockUntil = 0;
 
-  // Load base documents from documents-data.js + drafts (only shown in Admin Mode)
+  // Load base documents from documents-data.js + drafts & pending deletes (only in Admin Mode)
+  const DELETED_KEY = "lab_1226_deleted_docs_v1";
   const baseDocs = Array.isArray(window.LAB_1226_DOCUMENTS) ? window.LAB_1226_DOCUMENTS : [];
   let customDocs = [];
+  let deletedIds = [];
   try {
     customDocs = JSON.parse(localStorage.getItem(DRAFT_KEY) || "[]");
     if (!Array.isArray(customDocs)) customDocs = [];
   } catch {
     customDocs = [];
   }
+  try {
+    deletedIds = JSON.parse(localStorage.getItem(DELETED_KEY) || "[]");
+    if (!Array.isArray(deletedIds)) deletedIds = [];
+    // Clean up deletedIds that are already gone from baseDocs
+    const liveBaseIds = new Set(baseDocs.map(d => d.id));
+    deletedIds = deletedIds.filter(id => liveBaseIds.has(id));
+  } catch {
+    deletedIds = [];
+  }
 
   function saveCustomDocs() {
     try { localStorage.setItem(DRAFT_KEY, JSON.stringify(customDocs)); } catch {}
   }
 
+  function saveDeletedIds() {
+    try { localStorage.setItem(DELETED_KEY, JSON.stringify(deletedIds)); } catch {}
+  }
+
   function getAllDocs() {
     if (!isAdminMode) return baseDocs;
-    const ids = new Set(baseDocs.map(d => d.id));
+    const delSet = new Set(deletedIds);
+    const activeBase = baseDocs.filter(d => !delSet.has(d.id));
+    const ids = new Set(activeBase.map(d => d.id));
     const extras = customDocs.filter(d => !ids.has(d.id));
-    return [...extras, ...baseDocs];
+    return [...extras, ...activeBase];
   }
 
   // DOM Refs
@@ -541,10 +558,10 @@ window.LAB_1226_DOCUMENTS = ${JSON.stringify(merged, null, 2)};
             🐙 2. Mở GitHub dán &amp; Lưu ↗
           </a>
           <button id="export-dl-btn" class="btn btn-ghost" type="button">⬇ Tải file documents-data.js</button>
-          ${customDocs.length > 0 ? `<button id="export-clear-drafts" class="btn btn-ghost" type="button">🗑️ Xóa mục nháp (${customDocs.length})</button>` : ""}
+          ${deletedIds.length > 0 ? `<button id="export-undo-del" class="btn btn-ghost" type="button">↩ Hoàn tác xóa (${deletedIds.length})</button>` : ""}
         </div>
 
-        <div style="font-size:0.82rem;font-weight:700;color:var(--text-muted);margin-bottom:8px;">Danh sách hiện tại (${all.length} tài liệu):</div>
+        <div style="font-size:0.82rem;font-weight:700;color:var(--text-muted);margin-bottom:8px;">Danh sách hiện tại (${all.length} tài liệu — bấm 🗑️ để xóa khỏi danh sách rồi Lưu lên GitHub):</div>
         <div class="manage-list">
           ${all.map(d => {
             const subj = SUBJECTS.find(s => s.id === d.subject);
@@ -553,9 +570,9 @@ window.LAB_1226_DOCUMENTS = ${JSON.stringify(merged, null, 2)};
               <div class="manage-row">
                 <div>
                   <strong>${subj ? subj.icon : "📄"} ${esc(d.title)}</strong>
-                  <div class="muted" style="font-size:0.78rem;">${subj ? subj.name : d.subject} • Lớp ${d.grade} • ${d.type} • ${d.source === "local" ? "Tệp nội bộ" : "Link/Drive"}</div>
+                  <div class="muted" style="font-size:0.78rem;">${subj ? subj.name : d.subject} • Lớp ${d.grade} • ${d.type} • ${isDraft ? "Mới thêm (nháp)" : "Đã công khai"}</div>
                 </div>
-                ${isDraft ? `<button class="btn btn-ghost btn-sm" data-del-draft="${esc(d.id)}" type="button">✕ Xóa</button>` : `<span class="mini-tag">Đã lưu trong js/</span>`}
+                <button class="btn btn-ghost btn-sm" data-del-any="${esc(d.id)}" type="button" style="color:#dc2626;border-color:rgba(220,38,38,0.3);">🗑️ Xóa</button>
               </div>
             `;
           }).join("")}
@@ -655,24 +672,31 @@ window.LAB_1226_DOCUMENTS = ${JSON.stringify(merged, null, 2)};
       });
     }
 
-    const clrBtn = uploadModalBody.querySelector("#export-clear-drafts");
-    if (clrBtn) {
-      clrBtn.addEventListener("click", () => {
-        customDocs = [];
-        saveCustomDocs();
+    const undoDelBtn = uploadModalBody.querySelector("#export-undo-del");
+    if (undoDelBtn) {
+      undoDelBtn.addEventListener("click", () => {
+        deletedIds = [];
+        saveDeletedIds();
         renderAll();
         renderUploadModal();
-        showToast("🗑️ Đã xóa các tài liệu thêm tạm trên trình duyệt.");
+        showToast("↩ Đã hoàn tác toàn bộ các mục vừa xóa!");
       });
     }
 
-    uploadModalBody.querySelectorAll("[data-del-draft]").forEach(btn => {
+    uploadModalBody.querySelectorAll("[data-del-any]").forEach(btn => {
       btn.addEventListener("click", () => {
-        const id = btn.getAttribute("data-del-draft");
-        customDocs = customDocs.filter(c => c.id !== id);
-        saveCustomDocs();
+        const id = btn.getAttribute("data-del-any");
+        const isDraft = customDocs.some(c => c.id === id);
+        if (isDraft) {
+          customDocs = customDocs.filter(c => c.id !== id);
+          saveCustomDocs();
+        } else if (!deletedIds.includes(id)) {
+          deletedIds.push(id);
+          saveDeletedIds();
+        }
         renderAll();
         renderUploadModal();
+        showToast("🗑️ Đã gỡ khỏi danh sách! Bấm '1. Sao chép mã mới' → '2. Mở GitHub dán & Lưu' để xóa vĩnh viễn.");
       });
     });
   }

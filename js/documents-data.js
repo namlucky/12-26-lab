@@ -7,17 +7,17 @@
 
 window.LAB_1226_DOCUMENTS = [
   {
-    "id": "doc-1797963917550",
+    "id": "local-toan-ZG9jcy90b2",
     "subject": "toan",
     "grade": 12,
     "category": "ly-thuyet",
-    "title": "Đề cuối kì 1 Toán 12 - KÈM FULL ĐÁP ÁN",
-    "description": "Đề up gg drive 1",
+    "title": "2CK1 VD 5BAI LOIGIAI",
+    "description": "Tài liệu tải trực tiếp từ kho 12/26 Lab (2CK1-VD-5BAI-LOIGIAI.pdf).",
     "type": "PDF",
-    "size": "",
-    "updated": "23/12/2026",
-    "source": "link",
-    "url": "https://drive.google.com/drive/u/0/folders/1p0oWZa8OCvYdLaxL7ZTATasHcKYMwKou"
+    "size": "65.1 KB",
+    "updated": "19/12/2026",
+    "source": "local",
+    "url": "docs/toan/2CK1-VD-5BAI-LOIGIAI.pdf"
   },
   {
     "id": "local-tin-html5-cheatsheet",
@@ -31,5 +31,18 @@ window.LAB_1226_DOCUMENTS = [
     "updated": "23/12/2026",
     "source": "local",
     "url": "docs/tin/Bang-Tra-Cuu-Nhanh-HTML5-12-26-Lab.html"
+  },
+  {
+    "id": "doc-1797963917550",
+    "subject": "toan",
+    "grade": 12,
+    "category": "ly-thuyet",
+    "title": "Đề cuối kì 1 Toán 12 - KÈM FULL ĐÁP ÁN",
+    "description": "Đề up gg drive 1",
+    "type": "PDF",
+    "size": "",
+    "updated": "23/12/2026",
+    "source": "link",
+    "url": "https://drive.google.com/drive/u/0/folders/1p0oWZa8OCvYdLaxL7ZTATasHcKYMwKou"
   }
 ];
