@@ -7,6 +7,19 @@
 
 window.LAB_1226_DOCUMENTS = [
   {
+    "id": "doc-1797964557035",
+    "subject": "toan",
+    "grade": 12,
+    "category": "ly-thuyet",
+    "title": "Đề test",
+    "description": "Đề up gg drive 2",
+    "type": "PDF",
+    "size": "Thư mục Drive",
+    "updated": "23/12/2026",
+    "source": "drive",
+    "url": "https://drive.google.com/drive/u/0/folders/1Qsq7u5dDw2-zzID5NtPsfn3ZHNWUmuLT"
+  },
+  {
     "id": "doc-1797963917550",
     "subject": "toan",
     "grade": 12,
