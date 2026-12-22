@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Kho Tài Liệu 12/26 Lab — Tải miễn phí đề cương, đề thi, bài tập 8 môn Toán, Lí, Tin, Anh, Ngữ văn, KTPL, Sử, Địa do Nguyễn Bảo Nam tổng hợp." />
+  <title>Tài liệu 8 Môn học — 12/26 Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/portal.css" />
+</head>
+<body>
+  <!-- Sticky Top Navigation (Synced with 12/26 Lab Portal) -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand" title="Về trang chủ 12/26 Lab">
+        <span class="brand-mark">12/26</span>
+        <div class="brand-copy">
+          <span class="brand-name">12/26 Lab</span>
+          <span class="brand-tag">Học bản chất • Hiểu tường minh</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Điều hướng chính">
+        <a href="index.html#explore" class="nav-link">Khám phá Môn học</a>
+        <a href="index.html#architecture" class="nav-link">Cấu trúc Lộ trình</a>
+        <a href="tai-lieu.html" class="nav-link active" aria-current="page">Tài liệu</a>
+        <a href="index.html#about" class="nav-link">Giới thiệu &amp; Tác giả</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="index.html" class="btn btn-ghost btn-sm mobile-show-link">← Trang chủ</a>
+        <a href="https://github.com/namlucky" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm" title="GitHub của Nguyễn Bảo Nam">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.17-.02-2.12-3.2.69-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.24 2.76.12 3.05.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+          <span>namlucky</span>
+        </a>
+        <button id="portal-theme-btn" class="icon-btn" type="button" aria-label="Đổi giao diện Sáng / Tối" title="Đổi giao diện Sáng / Tối">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Documents Hero Header -->
+    <section class="docs-hero-section">
+      <div class="container">
+        <div class="docs-hero-card">
+          <div class="docs-hero-left">
+            <div class="docs-crumb">
+              <a href="index.html">🏠 12/26 Lab</a>
+              <span>›</span>
+              <strong>📚 Kho Tài Liệu Học Tập</strong>
+            </div>
+            <h1>Kho Tài Liệu 8 Môn Học — Xem Trước &amp; Tải Nhanh</h1>
+            <p>
+              Nơi tổng hợp đề cương, tóm tắt lý thuyết, bài tập chuyên đề và đề thi chọn lọc cho cả <strong>8 môn: Toán, Lí, Tin, Anh, Ngữ văn, KTPL, Sử, Địa</strong> — thiết kế trực quan để bạn bè tìm đúng môn và tải về trong 1 chạm.
+            </p>
+            <div id="docs-summary-pills" class="docs-summary-pills">
+              <!-- Populated by documents.js -->
+            </div>
+          </div>
+
+          <div class="docs-hero-right">
+            <div class="docs-visitor-box">
+              <div class="docs-visitor-title">✨ Dành cho bạn bè &amp; người học</div>
+              <ul class="docs-visitor-tips">
+                <li>Chọn đúng <strong>1 trong 8 môn học</strong> bên dưới.</li>
+                <li>Bấm <strong>👁 Xem trước</strong> để đọc thử ngay trên web.</li>
+                <li>Bấm <strong>⬇ Tải xuống</strong> để lưu tài liệu về máy miễn phí.</li>
+              </ul>
+            </div>
+            <div id="admin-action-bar" class="admin-action-bar hidden">
+              <button id="open-upload-modal-btn" class="btn btn-primary btn-sm" type="button" style="flex:1;">
+                🛠️ Quản lý &amp; Đăng tài liệu
+              </button>
+              <button id="admin-logout-btn" class="btn btn-ghost btn-sm" type="button" title="Đăng xuất chế độ quản trị">
+                🔒 Thoát
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8-Subject Filter & Download Area -->
+    <section class="section-block" style="padding-top: 24px;">
+      <div class="container">
+        <!-- Subject Selector Grid (All + 8 subjects) -->
+        <div class="docs-bar-heading">
+          <span class="step-label" style="margin:0;">Chọn Môn học (8 môn)</span>
+          <button id="reset-all-filters" class="btn btn-ghost btn-sm" type="button">↻ Hiện tất cả 8 môn</button>
+        </div>
+
+        <div id="docs-subject-grid" class="docs-subject-grid">
+          <!-- Rendered by documents.js -->
+        </div>
+
+        <!-- Secondary Filter Toolbar: Search + Grade + Category -->
+        <div class="docs-toolbar">
+          <div class="search-box" style="max-width: 360px;">
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <input id="docs-search-input" type="search" placeholder="Tìm tên tài liệu, đề thi, chương..." autocomplete="off" />
+          </div>
+
+          <div class="docs-toolbar-filters">
+            <select id="docs-grade-select" class="docs-select" aria-label="Lọc theo lớp">
+              <option value="all">Tất cả các lớp</option>
+              <option value="12">Lớp 12</option>
+              <option value="11">Lớp 11</option>
+              <option value="10">Lớp 10</option>
+            </select>
+
+            <select id="docs-cat-select" class="docs-select" aria-label="Lọc theo phân loại">
+              <option value="all">Tất cả phân loại</option>
+              <option value="ly-thuyet">📘 Tóm tắt lý thuyết</option>
+              <option value="de-thi">📝 Đề thi &amp; Đáp án</option>
+              <option value="bai-tap">✏️ Bài tập chuyên đề</option>
+              <option value="slide">🎞️ Slide / Sơ đồ tư duy</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Results Status Bar -->
+        <div id="docs-result-bar" class="docs-result-bar"></div>
+
+        <!-- Visual File Cards Grid -->
+        <div id="docs-files-grid" class="docs-files-grid">
+          <!-- Rendered by documents.js -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal 1: Document Preview Modal -->
+  <div id="preview-modal" class="portal-modal hidden" role="dialog" aria-modal="true" aria-labelledby="preview-modal-title">
+    <div class="portal-modal-backdrop" data-close-preview="true"></div>
+    <div class="portal-modal-dialog wide">
+      <div class="portal-modal-header">
+        <div>
+          <h2 id="preview-modal-title">Xem trước tài liệu</h2>
+          <p id="preview-modal-sub" class="muted" style="margin:2px 0 0;font-size:0.84rem;"></p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <a id="preview-modal-dl" href="#" class="btn btn-primary btn-sm" download>⬇ Tải xuống</a>
+          <button class="icon-btn" type="button" data-close-preview="true" aria-label="Đóng">✕</button>
+        </div>
+      </div>
+      <div class="portal-modal-body" id="preview-modal-body" style="padding:0;height:70vh;"></div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Smart Upload & Document Manager Modal -->
+  <div id="upload-modal" class="portal-modal hidden" role="dialog" aria-modal="true" aria-labelledby="upload-modal-title">
+    <div class="portal-modal-backdrop" data-close-upload="true"></div>
+    <div class="portal-modal-dialog">
+      <div class="portal-modal-header">
+        <div>
+          <h2 id="upload-modal-title">🛠️ Quản lý &amp; Đăng Tài Liệu Siêu Nhanh</h2>
+          <p class="muted" style="margin:2px 0 0;font-size:0.84rem;">Chọn cách phù hợp nhất: dán link Google Drive hoặc kéo thả file vào thư mục <code>docs/</code>.</p>
+        </div>
+        <button class="icon-btn" type="button" data-close-upload="true" aria-label="Đóng">✕</button>
+      </div>
+      <div class="portal-modal-body" id="upload-modal-body">
+        <!-- Rendered dynamically by documents.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Admin Password Login Modal -->
+  <div id="admin-login-modal" class="portal-modal hidden" role="dialog" aria-modal="true" aria-labelledby="admin-login-title">
+    <div class="portal-modal-backdrop" data-close-login="true"></div>
+    <div class="portal-modal-dialog" style="max-width:440px;">
+      <div class="portal-modal-header">
+        <div>
+          <h2 id="admin-login-title">🔐 Đăng nhập Quản trị 12/26 Lab</h2>
+          <p class="muted" style="margin:2px 0 0;font-size:0.82rem;">Chỉ dành cho tác giả Nguyễn Bảo Nam quản lý kho tài liệu.</p>
+        </div>
+        <button class="icon-btn" type="button" data-close-login="true" aria-label="Đóng">✕</button>
+      </div>
+      <div class="portal-modal-body">
+        <form id="admin-login-form" class="upload-form">
+          <label class="form-field">
+            <span>Mật khẩu quản trị</span>
+            <div style="display:flex;gap:8px;">
+              <input id="admin-pwd-input" type="password" required autocomplete="current-password" placeholder="Nhập mật khẩu quản trị..." style="flex:1;" />
+              <button id="toggle-pwd-btn" class="icon-btn" type="button" title="Hiện / Ẩn mật khẩu">👁</button>
+            </div>
+          </label>
+          <div id="admin-login-err" class="muted" style="color:#dc2626;font-size:0.84rem;min-height:20px;"></div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">🔓 Mở khóa Quản trị</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="portal-toast" class="portal-toast hidden" role="status" aria-live="polite"></div>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>12/26 Lab</strong> — Kho Tài Liệu 8 Môn Học • Tác giả: <strong>Nguyễn Bảo Nam</strong> (<a href="https://github.com/namlucky" target="_blank" rel="noopener noreferrer">namlucky</a>)
+      </div>
+      <div class="muted" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+        <a href="index.html">← Trang chủ 12/26 Lab</a>
+        <button id="open-admin-login-btn" class="btn btn-ghost btn-sm" type="button" style="padding:4px 10px;font-size:0.78rem;">🔐 Đăng nhập quản trị</button>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/documents-data.js"></script>
+  <script src="js/documents.js"></script>
+</body>
+</html>
