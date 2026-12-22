@@ -9,6 +9,7 @@ window.LAB_1226_DOCUMENTS = [
   {
     "id": "local-tin-html5-cheatsheet",
     "subject": "tin",
+    "folderPath": [],
     "grade": 12,
     "category": "ly-thuyet",
     "title": "Bảng Tra Cứu Nhanh HTML5 Cơ Bản (12/26 Lab)",
@@ -20,8 +21,11 @@ window.LAB_1226_DOCUMENTS = [
     "url": "docs/tin/Bang-Tra-Cuu-Nhanh-HTML5-12-26-Lab.html"
   },
   {
-    "id": "local-ngu-van-ZG9jcy9uZ3",
+    "id": "local-ngu-van-4c3dce74c6",
     "subject": "ngu-van",
+    "folderPath": [
+      "Phần viết văn giữa kì 1"
+    ],
     "grade": 12,
     "category": "ly-thuyet",
     "title": "🌿 𝐓𝐓𝐒 – BUỔI 19 – CHUYÊN ĐỀ ĐOẠN VĂN, BÀI VĂN SO SÁNH 2 TÁC PHẨM TRUYỆN ❤",
@@ -33,8 +37,11 @@ window.LAB_1226_DOCUMENTS = [
     "url": "docs/ngu-van/Phần viết văn giữa kì 1/🌿 𝐓𝐓𝐒 – BUỔI 19 – CHUYÊN ĐỀ ĐOẠN VĂN, BÀI VĂN SO SÁNH 2 TÁC PHẨM TRUYỆN ❤.pdf"
   },
   {
-    "id": "local-ngu-van-ZG9jcy9uZ3",
+    "id": "local-ngu-van-39e68a4e67",
     "subject": "ngu-van",
+    "folderPath": [
+      "Phần viết văn giữa kì 1"
+    ],
     "grade": 12,
     "category": "ly-thuyet",
     "title": "🌿 𝐓𝐓𝐒 – BUỔI 23 – CHUYÊN ĐỀ SO SÁNH 2 TÁC PHẨM THƠ ❤",

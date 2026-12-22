@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/portal.css?v=2" />
+  <link rel="stylesheet" href="css/portal.css?v=3" />
 </head>
 <body>
   <!-- Sticky Top Navigation (Synced with 12/26 Lab Portal) -->
@@ -120,8 +120,10 @@
           </div>
         </div>
 
-        <!-- Results Status Bar -->
+        <!-- Results Status Bar & Folder Breadcrumb -->
         <div id="docs-result-bar" class="docs-result-bar"></div>
+        <div id="docs-folder-nav" class="docs-folder-nav hidden"></div>
+        <div id="docs-folders-grid" class="docs-folders-grid hidden"></div>
 
         <!-- Visual File Cards Grid -->
         <div id="docs-files-grid" class="docs-files-grid">
@@ -211,10 +213,10 @@
   <script>
     (function () {
       var dataScript = document.createElement("script");
-      dataScript.src = "js/documents-data.js?v=1797965810517?t=" + Date.now();
+      dataScript.src = "js/documents-data.js?v=1797966222225?t=" + Date.now();
       dataScript.onload = dataScript.onerror = function () {
         var appScript = document.createElement("script");
-        appScript.src = "js/documents.js?v=4";
+        appScript.src = "js/documents.js?v=5";
         document.body.appendChild(appScript);
       };
       document.body.appendChild(dataScript);

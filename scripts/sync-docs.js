@@ -9,6 +9,7 @@
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
+const crypto = require("crypto");
 
 const ROOT = path.resolve(__dirname, "..");
 const DOCS_DIR = path.join(ROOT, "docs");
@@ -109,17 +110,22 @@ SUBJECT_IDS.forEach(subj => {
   const files = walkFiles(subjDir);
   files.forEach(fullPath => {
     const relFromRoot = path.relative(ROOT, fullPath).split(path.sep).join("/");
+    const relInsideSubject = path.relative(subjDir, fullPath).split(path.sep);
+    const folderPath = relInsideSubject.slice(0, -1); // [] if in subject root, ["Folder 1", "Subfolder 2"] if nested!
     const stat = fs.statSync(fullPath);
     const ext = path.extname(fullPath);
     const prev = existingByUrl.get(relFromRoot);
+    const shortHash = crypto.createHash("sha1").update(relFromRoot).digest("hex").slice(0, 10);
 
+    const isLegacyCollidingId = prev?.id && /^local-[a-z-]+-ZG9jcy/i.test(prev.id);
     localDocs.push({
-      id: prev?.id || `local-${subj}-${Buffer.from(relFromRoot).toString("base64").replace(/[^a-zA-Z0-9]/g, "").slice(0, 10)}`,
+      id: (!isLegacyCollidingId && prev?.id) || `local-${subj}-${shortHash}`,
       subject: subj,
+      folderPath,
       grade: prev?.grade || detectGrade(relFromRoot),
       category: prev?.category || detectCategory(relFromRoot),
       title: prev?.title || prettifyTitle(path.basename(fullPath)),
-      description: prev?.description || `Tài liệu tải trực tiếp từ kho 12/26 Lab (${path.basename(fullPath)}).`,
+      description: prev?.description || (folderPath.length ? `Thư mục: ${folderPath.join(" › ")}` : `Tài liệu tải trực tiếp từ kho 12/26 Lab.`),
       type: detectFileType(ext),
       size: formatBytes(stat.size),
       updated: formatDate(stat.mtime),

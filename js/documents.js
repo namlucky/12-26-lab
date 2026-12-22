@@ -92,6 +92,7 @@
 
   // State
   let activeSubject = "all";
+  let currentFolder = []; // Nested subfolder trail inside activeSubject, e.g. ["Phần viết văn giữa kì 1", "Đề 1"]
   let activeGrade = "all";
   let activeCategory = "all";
   let searchQuery = "";
@@ -150,6 +151,8 @@
   const gradeSelect = document.getElementById("docs-grade-select");
   const catSelect = document.getElementById("docs-cat-select");
   const resultBar = document.getElementById("docs-result-bar");
+  const folderNav = document.getElementById("docs-folder-nav");
+  const foldersGrid = document.getElementById("docs-folders-grid");
   const filesGrid = document.getElementById("docs-files-grid");
   const previewModal = document.getElementById("preview-modal");
   const uploadModal = document.getElementById("upload-modal");
@@ -212,12 +215,20 @@
     };
   }
 
+  function encodeLocalPath(relPath) {
+    return String(relPath || "")
+      .split("/")
+      .map(seg => encodeURIComponent(seg))
+      .join("/");
+  }
+
   function getDocLinks(doc) {
     if (doc.source === "local") {
+      const encoded = encodeLocalPath(doc.url);
       const canIframePreview = /\.(pdf|html|htm|txt|png|jpg|jpeg|webp|svg)$/i.test(doc.url || "");
       return {
-        downloadUrl: doc.url,
-        previewUrl: doc.url,
+        downloadUrl: encoded,
+        previewUrl: encoded,
         canPreview: canIframePreview,
         isExternal: false
       };
@@ -230,6 +241,18 @@
       isExternal: true,
       isDriveFolder: parsed.isDriveFolder
     };
+  }
+
+  function getDocFolderPath(doc) {
+    if (Array.isArray(doc.folderPath)) return doc.folderPath.filter(Boolean);
+    if (doc.source === "local" && typeof doc.url === "string") {
+      // Fallback: derive from docs/<subject>/... if folderPath wasn't saved yet
+      const parts = doc.url.split("/");
+      if (parts.length > 3 && parts[0] === "docs") {
+        return parts.slice(2, -1);
+      }
+    }
+    return [];
   }
 
   // -------------------------------------------------------
@@ -270,13 +293,14 @@
       btn.addEventListener("click", () => {
         const sid = btn.getAttribute("data-doc-subj");
         activeSubject = activeSubject === sid ? "all" : sid;
+        currentFolder = [];
         renderAll();
       });
     });
   }
 
   // -------------------------------------------------------
-  // Render Filtered File Cards
+  // Render Nested Folders & Visual File Cards
   // -------------------------------------------------------
   function renderFiles() {
     const all = getAllDocs();
@@ -288,22 +312,132 @@
       if (activeCategory !== "all" && d.category !== activeCategory) return false;
       if (q) {
         const subj = SUBJECTS.find(s => s.id === d.subject);
-        const hay = `${d.title} ${d.description} ${d.type} ${subj?.name || ""} ${subj?.full || ""} lop ${d.grade}`.toLowerCase();
+        const fp = getDocFolderPath(d).join(" ");
+        const hay = `${d.title} ${d.description} ${fp} ${d.type} ${subj?.name || ""} ${subj?.full || ""} lop ${d.grade}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
 
     const subjObj = SUBJECTS.find(s => s.id === activeSubject);
+    const useFolderBrowser = activeSubject !== "all" && !q;
+
+    // Validate currentFolder still exists
+    if (!useFolderBrowser) {
+      currentFolder = [];
+    }
+
+    let childFolders = [];
+    let visibleFiles = filtered;
+
+    if (useFolderBrowser) {
+      const folderMap = new Map();
+      const directFiles = [];
+      const depth = currentFolder.length;
+
+      filtered.forEach(doc => {
+        const fp = getDocFolderPath(doc);
+        // Must match currentFolder prefix
+        for (let i = 0; i < depth; i++) {
+          if (fp[i] !== currentFolder[i]) return;
+        }
+        if (fp.length === depth) {
+          directFiles.push(doc);
+        } else {
+          const nextName = fp[depth];
+          if (!folderMap.has(nextName)) {
+            folderMap.set(nextName, { name: nextName, fileCount: 0, subFolders: new Set() });
+          }
+          const entry = folderMap.get(nextName);
+          entry.fileCount++;
+          if (fp.length > depth + 1) {
+            entry.subFolders.add(fp[depth + 1]);
+          }
+        }
+      });
+
+      childFolders = [...folderMap.values()].sort((a, b) => a.name.localeCompare(b.name, "vi"));
+      visibleFiles = directFiles;
+    }
+
+    // Status bar
+    const totalPending = customDocs.length + deletedIds.length;
     resultBar.innerHTML = `
       <div>
-        Hiển thị <strong>${filtered.length}</strong> tài liệu
-        ${subjObj ? `cho môn <strong>${subjObj.icon} ${esc(subjObj.full)}</strong>` : "trên <strong>tất cả 8 môn học</strong>"}
+        ${useFolderBrowser
+          ? `Môn <strong>${subjObj.icon} ${esc(subjObj.full)}</strong>: <strong>${childFolders.length}</strong> thư mục • <strong>${visibleFiles.length}</strong> tệp ở cấp này <span class="muted">(tổng ${filtered.length} tệp cả môn)</span>`
+          : `Hiển thị <strong>${filtered.length}</strong> tài liệu ${subjObj ? `cho môn <strong>${subjObj.icon} ${esc(subjObj.full)}</strong>` : "trên <strong>tất cả 8 môn học</strong>"}`}
       </div>
-      ${isAdminMode && customDocs.length > 0 ? `<span class="draft-indicator">⚡ Chế độ Tác giả: Có ${customDocs.length} mục mới thêm — bấm "Quản lý &amp; Đăng tài liệu" để xuất file <code>documents-data.js</code>!</span>` : ""}
+      ${isAdminMode && totalPending > 0 ? `<span class="draft-indicator">⚡ Chế độ Tác giả: Có ${totalPending} thay đổi chưa đẩy — bấm "Quản lý &amp; Đăng tài liệu" để lưu lên GitHub!</span>` : ""}
     `;
 
-    if (filtered.length === 0) {
+    // Folder Breadcrumb Navigation Bar
+    if (useFolderBrowser && (currentFolder.length > 0 || childFolders.length > 0)) {
+      folderNav.classList.remove("hidden");
+      folderNav.innerHTML = `
+        <div class="folder-crumb-trail">
+          <button class="folder-crumb-btn ${currentFolder.length === 0 ? "active" : ""}" data-crumb-depth="0" type="button">
+            ${subjObj.icon} ${esc(subjObj.full)}
+          </button>
+          ${currentFolder.map((seg, i) => `
+            <span class="folder-crumb-sep">›</span>
+            <button class="folder-crumb-btn ${i === currentFolder.length - 1 ? "active" : ""}" data-crumb-depth="${i + 1}" type="button">
+              📁 ${esc(seg)}
+            </button>
+          `).join("")}
+        </div>
+        ${currentFolder.length > 0 ? `<button id="folder-up-btn" class="btn btn-ghost btn-sm" type="button">← Quay lên 1 cấp</button>` : ""}
+      `;
+      folderNav.querySelectorAll("[data-crumb-depth]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          currentFolder = currentFolder.slice(0, Number(btn.getAttribute("data-crumb-depth")));
+          renderFiles();
+        });
+      });
+      const upBtn = folderNav.querySelector("#folder-up-btn");
+      if (upBtn) {
+        upBtn.addEventListener("click", () => {
+          currentFolder = currentFolder.slice(0, -1);
+          renderFiles();
+        });
+      }
+    } else {
+      folderNav.classList.add("hidden");
+      folderNav.innerHTML = "";
+    }
+
+    // Folders Grid (Folders & Subfolders!)
+    if (useFolderBrowser && childFolders.length > 0) {
+      foldersGrid.classList.remove("hidden");
+      foldersGrid.innerHTML = childFolders.map(f => {
+        const subCount = f.subFolders.size;
+        return `
+          <button class="folder-browser-card" data-open-folder="${esc(f.name)}" type="button">
+            <div class="folder-browser-icon">📁</div>
+            <div class="folder-browser-info">
+              <div class="folder-browser-name">${esc(f.name)}</div>
+              <div class="folder-browser-meta">
+                ${subCount > 0 ? `<span>${subCount} thư mục con</span> • ` : ""}<span>${f.fileCount} tệp</span>
+              </div>
+            </div>
+            <span class="folder-browser-arrow">→</span>
+          </button>
+        `;
+      }).join("");
+
+      foldersGrid.querySelectorAll("[data-open-folder]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          currentFolder = [...currentFolder, btn.getAttribute("data-open-folder")];
+          renderFiles();
+        });
+      });
+    } else {
+      foldersGrid.classList.add("hidden");
+      foldersGrid.innerHTML = "";
+    }
+
+    // Empty state (only if BOTH no folders AND no direct files)
+    if (visibleFiles.length === 0 && childFolders.length === 0) {
       filesGrid.innerHTML = `
         <div class="docs-empty-card">
           <div style="font-size:2.2rem;margin-bottom:8px;">${subjObj ? subjObj.icon : "📂"}</div>
@@ -321,13 +455,19 @@
       return;
     }
 
-    filesGrid.innerHTML = filtered.map(doc => {
+    if (visibleFiles.length === 0) {
+      filesGrid.innerHTML = "";
+      return;
+    }
+
+    filesGrid.innerHTML = visibleFiles.map(doc => {
       const subj = SUBJECTS.find(s => s.id === doc.subject) || { name: doc.subject, icon: "📄", color: "#4f46e5" };
       const cat = CATEGORIES[doc.category] || { short: "Tài liệu" };
       const tKey = (doc.type || "PDF").toUpperCase();
       const tStyle = TYPE_STYLES[tKey] || TYPE_STYLES.TXT;
       const links = getDocLinks(doc);
       const isDraft = customDocs.some(c => c.id === doc.id);
+      const fp = getDocFolderPath(doc);
 
       return `
         <article class="file-card">
@@ -343,6 +483,12 @@
               ${isDraft ? `<span class="mini-tag" style="background:var(--warm-soft);color:var(--warm);">Mới thêm</span>` : ""}
             </div>
           </div>
+
+          ${!useFolderBrowser && fp.length > 0 ? `
+            <button class="file-folder-jump" data-jump-subj="${esc(doc.subject)}" data-jump-path="${esc(fp.join("||"))}" type="button" title="Mở thư mục chứa tài liệu này">
+              📁 ${esc(fp.join(" › "))}
+            </button>
+          ` : ""}
 
           <h3 class="file-title">${esc(doc.title)}</h3>
           <p class="file-desc">${esc(doc.description || "Tài liệu học tập từ kho 12/26 Lab.")}</p>
@@ -371,6 +517,16 @@
       btn.addEventListener("click", () => {
         const doc = getAllDocs().find(d => d.id === btn.getAttribute("data-preview-id"));
         if (doc) openPreviewModal(doc);
+      });
+    });
+
+    filesGrid.querySelectorAll("[data-jump-subj]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeSubject = btn.getAttribute("data-jump-subj");
+        currentFolder = btn.getAttribute("data-jump-path").split("||").filter(Boolean);
+        searchQuery = "";
+        searchInput.value = "";
+        renderAll();
       });
     });
   }
@@ -491,6 +647,11 @@ window.LAB_1226_DOCUMENTS = ${JSON.stringify(merged, null, 2)};
               </select>
             </label>
           </div>
+
+          <label class="form-field">
+            <span>Thư mục / Thư mục con (tuỳ chọn — dùng dấu <code>/</code> để lồng nhiều cấp)</span>
+            <input name="folder" type="text" value="${esc(currentFolder.join(" / "))}" placeholder="Ví dụ: Giữa kì 1 / Đề tự luyện (để trống nếu đặt ngoài cùng)" />
+          </label>
 
           <label class="form-field">
             <span>Tên tài liệu hiển thị cho bạn bè *</span>
@@ -623,9 +784,15 @@ window.LAB_1226_DOCUMENTS = ${JSON.stringify(merged, null, 2)};
         const rawUrl = String(fd.get("url") || "").trim();
         const parsed = parseDriveUrl(rawUrl);
 
+        const folderSegments = String(fd.get("folder") || "")
+          .split(/[\/\\]+/)
+          .map(s => s.trim())
+          .filter(Boolean);
+
         const newDoc = {
           id: "doc-" + Date.now(),
           subject: String(fd.get("subject")),
+          folderPath: folderSegments,
           grade: Number(fd.get("grade")),
           category: String(fd.get("category")),
           title: String(fd.get("title")).trim(),
@@ -799,6 +966,7 @@ window.LAB_1226_DOCUMENTS = ${JSON.stringify(merged, null, 2)};
   catSelect.addEventListener("change", e => { activeCategory = e.target.value; renderFiles(); });
   document.getElementById("reset-all-filters").addEventListener("click", () => {
     activeSubject = "all";
+    currentFolder = [];
     activeGrade = "all";
     activeCategory = "all";
     searchQuery = "";

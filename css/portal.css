@@ -1705,3 +1705,139 @@ button, input {
   gap: 8px;
   align-items: center;
 }
+
+
+/* =========================================================
+   Nested Folder & Subfolder Explorer UI (Google Drive Style)
+   ========================================================= */
+
+.docs-folder-nav {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.folder-crumb-trail {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.folder-crumb-btn {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 5px 11px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-soft);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.folder-crumb-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.folder-crumb-btn.active {
+  background: var(--primary-soft);
+  border-color: var(--primary-border);
+  color: var(--primary);
+}
+
+.folder-crumb-sep {
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.docs-folders-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.folder-browser-card {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 15px 17px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.17s ease;
+  box-shadow: var(--shadow-sm);
+}
+
+.folder-browser-card:hover {
+  border-color: #f59e0b;
+  background: linear-gradient(135deg, var(--surface), var(--warm-soft));
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.folder-browser-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+  background: rgba(245, 158, 11, 0.16);
+  display: grid;
+  place-items: center;
+  font-size: 1.45rem;
+  flex-shrink: 0;
+}
+
+.folder-browser-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.folder-browser-name {
+  font-weight: 700;
+  font-size: 0.96rem;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.folder-browser-meta {
+  font-size: 0.77rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.folder-browser-arrow {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.file-folder-jump {
+  align-self: flex-start;
+  background: var(--warm-soft);
+  color: var(--warm);
+  border: 1px solid rgba(234, 88, 12, 0.28);
+  border-radius: 8px;
+  padding: 3px 9px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s;
+}
+
+.file-folder-jump:hover {
+  background: var(--warm);
+  color: #ffffff;
+}
