@@ -529,14 +529,19 @@ window.LAB_1226_DOCUMENTS = ${JSON.stringify(merged, null, 2)};
     } else {
       tabHtml = `
         <div class="upload-callout">
-          <strong>🚀 Công khai cho cả lớp tải (Khi dùng GitHub Pages / Hosting):</strong><br>
-          Các tài liệu bạn vừa thêm qua form trên web đang lưu tạm trên trình duyệt của bạn. Để <strong>tất cả bạn bè đều thấy</strong>, bấm nút tải file <code>documents-data.js</code> bên dưới rồi <strong>ghi đè vào thư mục <code>12-26-lab/js/documents-data.js</code></strong>!
+          <strong>🚀 Cách lưu VĨNH VIỄN lên GitHub Pages để tab ẩn danh &amp; cả lớp đều thấy:</strong><br>
+          Web tĩnh không tự sửa file trên GitHub được (đây chính là lý do người lạ không thể phá web bạn!). Chỉ cần đúng <strong>2 bấm chuột (10 giây)</strong>:<br>
+          <strong>Bước 1:</strong> Bấm <strong>📋 Sao chép mã mới</strong> (hoặc tải file <code>documents-data.js</code>).<br>
+          <strong>Bước 2:</strong> Bấm <strong>🐙 Mở trang sửa trên GitHub</strong> → <code>Ctrl+A</code> → <code>Ctrl+V</code> → bấm <strong>Commit changes</strong> là xong vĩnh viễn!
         </div>
 
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
-          <button id="export-dl-btn" class="btn btn-primary" type="button">⬇ Tải file documents-data.js mới</button>
-          <button id="export-copy-btn" class="btn btn-ghost" type="button">📋 Sao chép nội dung mã</button>
-          ${customDocs.length > 0 ? `<button id="export-clear-drafts" class="btn btn-ghost" type="button">🗑️ Xóa các mục thêm tạm (${customDocs.length})</button>` : ""}
+          <button id="export-copy-btn" class="btn btn-primary" type="button">📋 1. Sao chép mã mới</button>
+          <a href="https://github.com/namlucky/12-26-lab/edit/main/js/documents-data.js" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="background:linear-gradient(135deg,#0f172a,#334155);">
+            🐙 2. Mở GitHub dán &amp; Lưu ↗
+          </a>
+          <button id="export-dl-btn" class="btn btn-ghost" type="button">⬇ Tải file documents-data.js</button>
+          ${customDocs.length > 0 ? `<button id="export-clear-drafts" class="btn btn-ghost" type="button">🗑️ Xóa mục nháp (${customDocs.length})</button>` : ""}
         </div>
 
         <div style="font-size:0.82rem;font-weight:700;color:var(--text-muted);margin-bottom:8px;">Danh sách hiện tại (${all.length} tài liệu):</div>

@@ -142,4 +142,16 @@ window.LAB_1226_DOCUMENTS = ${JSON.stringify(merged, null, 2)};
 `;
 
 fs.writeFileSync(OUTPUT_FILE, header, "utf8");
+
+// Tự động cập nhật số phiên bản (?v=...) trong tai-lieu.html để tránh lỗi cache trình duyệt trên GitHub Pages!
+const DOCS_HTML = path.join(ROOT, "tai-lieu.html");
+if (fs.existsSync(DOCS_HTML)) {
+  const stamp = Date.now();
+  const html = fs.readFileSync(DOCS_HTML, "utf8").replace(
+    /js\/documents-data\.js(?:\?v=\d+)?/g,
+    `js/documents-data.js?v=${stamp}`
+  );
+  fs.writeFileSync(DOCS_HTML, html, "utf8");
+}
+
 console.log(`✅ Đã đồng bộ thành công ${localDocs.length} tệp nội bộ + ${externalDocs.length} liên kết Drive/ngoài -> js/documents-data.js`);
