@@ -7,6 +7,19 @@
 
 window.LAB_1226_DOCUMENTS = [
   {
+    "id": "doc-1797965476024",
+    "subject": "toan",
+    "grade": 12,
+    "category": "ly-thuyet",
+    "title": "Tài liệu sưu tầm của ĐVĐ Chương 1 Khóa nền tảng",
+    "description": "Khóa nền tản",
+    "type": "PDF",
+    "size": "Thư mục Drive",
+    "updated": "23/12/2026",
+    "source": "drive",
+    "url": "https://drive.google.com/drive/u/0/folders/1uuIG8wJA3G_kRIV1VMdjU1phtlcAmJkN"
+  },
+  {
     "id": "local-tin-html5-cheatsheet",
     "subject": "tin",
     "grade": 12,
