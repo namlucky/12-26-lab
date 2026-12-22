@@ -7,19 +7,6 @@
 
 window.LAB_1226_DOCUMENTS = [
   {
-    "id": "local-toan-ZG9jcy90b2",
-    "subject": "toan",
-    "grade": 12,
-    "category": "ly-thuyet",
-    "title": "2CK1 VD 5BAI LOIGIAI",
-    "description": "Tài liệu tải trực tiếp từ kho 12/26 Lab (2CK1-VD-5BAI-LOIGIAI.pdf).",
-    "type": "PDF",
-    "size": "65.1 KB",
-    "updated": "19/12/2026",
-    "source": "local",
-    "url": "docs/toan/2CK1-VD-5BAI-LOIGIAI.pdf"
-  },
-  {
     "id": "local-tin-html5-cheatsheet",
     "subject": "tin",
     "grade": 12,
