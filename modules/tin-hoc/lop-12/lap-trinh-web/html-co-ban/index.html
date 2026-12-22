@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HTML Cơ bản (Tin học 12) — 12/26 Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+
+<body>
+  <div class="app-shell">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Left Navigation Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Điều hướng khóa học">
+      <div class="portal-back-wrap">
+        <a href="../../../../../index.html" class="portal-back-link" title="Quay về trang chủ 12/26 Lab">
+          <span>←</span>
+          <span>Về Cổng <strong>12/26 Lab</strong></span>
+        </a>
+        <div class="portal-path-sub">Tin học › Lớp 12 › Lập trình Web</div>
+      </div>
+
+      <div class="sidebar-header">
+        <button id="brand-home-btn" class="brand" type="button" title="Về trang tổng quan chuyên đề HTML">
+          <span class="brand-logo" aria-hidden="true">&lt;/&gt;</span>
+          <div class="brand-text">
+            <span class="brand-title">HTML Cơ bản</span>
+            <span class="brand-sub">Chuyên đề • 12/26 Lab</span>
+          </div>
+        </button>
+        <button id="sidebar-close-btn" class="icon-btn mobile-only" type="button" aria-label="Đóng menu">✕</button>
+      </div>
+
+      <!-- Mastery Progress Box -->
+      <div class="progress-card">
+        <div class="progress-row">
+          <span class="progress-label">Tiến độ làm chủ HTML</span>
+          <span id="overall-progress-pct" class="progress-pct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="overall-progress-fill" class="progress-fill" style="width: 0%"></div>
+        </div>
+        <div id="overall-progress-detail" class="progress-detail">0 / 10 bài học hoàn thành</div>
+      </div>
+
+      <!-- Navigation List -->
+      <nav id="sidebar-nav" class="sidebar-nav">
+        <!-- Populated dynamically by app.js -->
+      </nav>
+
+      <!-- Utility Tools -->
+      <div class="sidebar-footer">
+        <button id="nav-playground-btn" class="nav-special-btn" type="button">
+          <span class="nav-special-icon">⚡</span>
+          <span>Phòng Thực Hành Tự Do</span>
+        </button>
+        <button id="nav-arena-btn" class="nav-special-btn accent" type="button">
+          <span class="nav-special-icon">🏆</span>
+          <span>Đấu Trường Tổng Ôn</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="sidebar-open-btn" class="icon-btn mobile-only" type="button" aria-label="Mở menu">☰</button>
+          <a href="../../../../../index.html" class="topbar-portal-pill" title="Về 12/26 Lab">🏠 12/26 Lab</a>
+          <span class="topbar-sep" aria-hidden="true">›</span>
+          <div id="topbar-breadcrumb" class="breadcrumb">Tin học 12 › Lập trình Web › HTML Cơ bản</div>
+        </div>
+        <div class="topbar-right">
+          <button id="quick-cheatsheet-btn" class="btn btn-ghost btn-sm" type="button"
+            title="Bảng tra cứu nhanh các thẻ HTML">
+            📖 Bảng tra cứu thẻ
+          </button>
+          <button id="theme-toggle-btn" class="icon-btn" type="button" aria-label="Đổi giao diện Sáng / Tối"
+            title="Đổi giao diện Sáng / Tối">
+            🌙
+          </button>
+        </div>
+      </header>
+
+      <main id="main-content" class="main-content" tabindex="-1">
+        <!-- Dynamic view rendered here -->
+      </main>
+    </div>
+  </div>
+
+  <!-- Quick Cheatsheet Modal -->
+  <div id="cheatsheet-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="cheatsheet-title">
+    <div class="modal-backdrop" data-close-modal="true"></div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h2 id="cheatsheet-title">📖 Bảng Tra Cứu Nhanh Thẻ HTML Cốt Lõi</h2>
+          <p class="muted">Tra cứu ý nghĩa bản chất — không cần học vẹt thuộc lòng!</p>
+        </div>
+        <button class="icon-btn" type="button" data-close-modal="true" aria-label="Đóng">✕</button>
+      </div>
+      <div class="modal-body" id="cheatsheet-body">
+        <!-- Populated by app.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- Scripts (classic script tags so the site works seamlessly on both file:// and http://) -->
+  <script src="js/lessons-part1.js"></script>
+  <script src="js/lessons-part2.js"></script>
+  <script src="js/labs.js"></script>
+  <script src="js/exercises.js"></script>
+  <script src="js/arena.js"></script>
+  <script src="js/app.js"></script>
+</body>
+
+</html>

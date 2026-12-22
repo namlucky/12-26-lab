@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description"
+    content="12/26 Lab — Nền tảng học liệu trực quan, tường minh và khoa học các môn Tin học, Toán học, Vật lí theo lộ trình Lớp › Chủ đề › Chuyên đề. Tác giả: Nguyễn Bảo Nam." />
+  <title>12/26 Lab — Học Từ Bản Chất • Tin Học, Toán &amp; Vật Lí Trực Quan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@500;600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="css/portal.css" />
+</head>
+
+<body>
+  <!-- Sticky Top Navigation -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <span class="brand-mark">12/26</span>
+        <div class="brand-copy">
+          <span class="brand-name">12/26 Lab</span>
+          <span class="brand-tag">Học bản chất • Hiểu tường minh</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Điều hướng chính">
+        <a href="#explore" class="nav-link">Khám phá Môn học</a>
+        <a href="#architecture" class="nav-link">Cấu trúc Lộ trình</a>
+        <a href="#about" class="nav-link">Giới thiệu &amp; Tác giả</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="https://github.com/namlucky" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm"
+          title="GitHub của Nguyễn Bảo Nam">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path
+              d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.17-.02-2.12-3.2.69-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.24 2.76.12 3.05.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
+          </svg>
+          <span>namlucky</span>
+        </a>
+        <button id="portal-theme-btn" class="icon-btn" type="button" aria-label="Đổi giao diện Sáng / Tối"
+          title="Đổi giao diện Sáng / Tối">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Cinematic Hero Section with Author's Custom Wallpaper -->
+    <section class="hero-section">
+      <div class="container">
+        <div class="hero-banner">
+          <img src="assets/2.jpg" alt="Hình nền 12/26 Lab" class="hero-bg-img" />
+          <div class="hero-scrim" aria-hidden="true"></div>
+
+          <div class="hero-content">
+            <div class="hero-badge">
+              <span>✨ Nền tảng Học liệu Mở • Đa Môn Học</span>
+              <span class="hero-badge-sep">•</span>
+              <span>Tin học • Toán học • Vật lí</span>
+            </div>
+
+            <h1>Chào mừng đến với <span class="hero-accent">12/26 Lab</span></h1>
+            <p class="hero-lead">
+              Hệ sinh thái học tập trực quan, thông minh và khoa học giúp bạn <strong>hiểu sâu bản chất từng môn
+                học</strong> qua mô phỏng tương tác và thực hành chủ động — thay vì học vẹt máy móc, khó nhớ, dễ quên.
+            </p>
+
+            <div class="hero-path-preview">
+              <span class="path-chip">Môn học</span>
+              <span class="path-arrow">›</span>
+              <span class="path-chip">Kiến thức Lớp</span>
+              <span class="path-arrow">›</span>
+              <span class="path-chip">Chủ đề</span>
+              <span class="path-arrow">›</span>
+              <span class="path-chip active">Chuyên đề tương tác</span>
+            </div>
+
+            <div class="hero-cta-row">
+              <a href="modules/tin-hoc/lop-12/lap-trinh-web/html-co-ban/index.html" class="btn btn-primary btn-lg">
+                ▶ Vào học ngay: HTML Cơ bản (Tin 12)
+              </a>
+              <a href="#explore" class="btn btn-glass btn-lg">
+                🧭 Duyệt danh mục Môn học
+              </a>
+              <a href="#about" class="btn btn-glass btn-lg">
+                👤 Về Tác giả
+              </a>
+            </div>
+
+            <div id="hero-live-stats" class="hero-stats">
+              <!-- Populated dynamically by portal.js -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Academic Explorer: Subject > Grade > Topic > Module -->
+    <section id="explore" class="section-block">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">KHÁM PHÁ LỘ TRÌNH HỌC TẬP</span>
+            <h2>Chọn Môn học › Kiến thức Lớp › Chủ đề › Chuyên đề</h2>
+            <p class="muted">Kiến trúc phân cấp rõ ràng, đồng bộ — sẵn sàng mở rộng thêm nhiều chuyên đề Tin học, Toán
+              học và Vật lí.</p>
+          </div>
+          <div class="search-box">
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <input id="catalog-search" type="search" placeholder="Tìm nhanh: HTML, Lớp 12, Toán, Vật lí..."
+              autocomplete="off" />
+          </div>
+        </div>
+
+        <!-- Step 1: Subject Cards -->
+        <div class="step-label">Bước 1 — Chọn Môn học</div>
+        <div id="subject-grid" class="subject-grid">
+          <!-- Rendered by portal.js -->
+        </div>
+
+        <!-- Step 2: Grade Filter & Live Breadcrumb Path -->
+        <div class="explorer-bar">
+          <div class="explorer-bar-left">
+            <span class="step-label-inline">Bước 2 — Kiến thức Lớp:</span>
+            <div id="grade-pills" class="grade-pills">
+              <!-- Rendered by portal.js -->
+            </div>
+          </div>
+          <div id="live-breadcrumb" class="live-breadcrumb">
+            <!-- Rendered by portal.js -->
+          </div>
+        </div>
+
+        <!-- Step 3 & 4: Topics & Interactive Modules -->
+        <div id="topics-stage" class="topics-stage">
+          <!-- Rendered by portal.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Architecture / Philosophy Section -->
+    <section id="architecture" class="section-block alt-surface">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">TRIẾT LÝ THIẾT KẾ KHOA HỌC</span>
+            <h2>Tại sao 12/26 Lab tổ chức theo cấu trúc 4 tầng?</h2>
+          </div>
+        </div>
+
+        <div class="arch-grid">
+          <div class="arch-card">
+            <div class="arch-num">01</div>
+            <h3>Môn học (Subject)</h3>
+            <p>Phân tách rõ các khối kiến thức nền tảng: <strong>Tin học</strong>, <strong>Toán học</strong> và
+              <strong>Vật lí</strong> — mỗi môn giữ phong cách trực quan hóa đặc trưng.
+            </p>
+          </div>
+          <div class="arch-card">
+            <div class="arch-num">02</div>
+            <h3>Kiến thức Lớp (Grade)</h3>
+            <p>Bám sát tiến trình nhận thức từ <strong>Lớp 10 → Lớp 11 → Lớp 12</strong>, giúp học sinh và người tự học
+              định vị đúng nền tảng đang cần.</p>
+          </div>
+          <div class="arch-card">
+            <div class="arch-num">03</div>
+            <h3>Chủ đề lớn (Topic)</h3>
+            <p>Gom nhóm mạch kiến thức gắn kết như <em>Lập trình Web</em>, <em>Giải tích</em>, hay <em>Dao động &amp;
+                Sóng</em> để thấy được bức tranh toàn cảnh.</p>
+          </div>
+          <div class="arch-card">
+            <div class="arch-num">04</div>
+            <h3>Chuyên đề Tương tác (Lab)</h3>
+            <p>Mỗi chuyên đề là một phòng thí nghiệm thu nhỏ: <strong>Ẩn dụ bản chất + Mô phỏng trực tiếp + Đấu trường 5
+                chế độ thực hành</strong>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Author & Introduction Section -->
+    <section id="about" class="section-block">
+      <div class="container">
+        <div class="about-layout">
+          <!-- Left: Project Introduction -->
+          <div class="about-story">
+            <span class="eyebrow">GIỚI THIỆU DỰ ÁN &amp; TÁC GIẢ</span>
+            <h2>Câu chuyện phía sau 12/26 Lab</h2>
+            <p>
+              <strong>12/26 Lab</strong> được xây dựng với mong muốn tạo ra một không gian học tập hiện đại, gần gũi và
+              <em>tường minh đến tận gốc rễ</em> cho học sinh phổ thông cũng như những bạn mới bắt đầu tự học khoa học –
+              công nghệ.
+            </p>
+            <p>
+              Thay vì những trang lý thuyết khô khan đầy chữ khiến người học phải cố thuộc lòng rồi nhanh chóng quên
+              sạch, mỗi chuyên đề trên <strong>12/26 Lab</strong> đều được thiết kế theo phương pháp <strong>Học qua
+                Trải nghiệm &amp; Phản hồi tức thì</strong>: bạn chạm vào từng phần tử, quan sát nguyên nhân – kết quả
+              ngay trước mắt, tự tay viết lời giải và chẩn đoán đúng lỗ hổng kiến thức của chính mình.
+            </p>
+            <p>
+              Khởi đầu từ môn <strong>Tin học Lớp 12 — Chủ đề Lập trình Web (Chuyên đề HTML Cơ bản)</strong>, nền tảng
+              sẽ tiếp tục được mở rộng đều đặn sang các chuyên đề <strong>CSS, JavaScript</strong> cũng như hệ thống
+              phòng thí nghiệm mô phỏng trực quan cho <strong>Toán học</strong> và <strong>Vật lí</strong>.
+            </p>
+
+            <div class="about-highlights">
+              <div class="highlight-item">
+                <span class="hl-icon">🧠</span>
+                <div>
+                  <strong>Hiểu bản chất trước, công thức sau</strong>
+                  <p>Mọi khái niệm đều đi từ trực giác đời thực và hình ảnh minh họa rõ ràng.</p>
+                </div>
+              </div>
+              <div class="highlight-item">
+                <span class="hl-icon">🔬</span>
+                <div>
+                  <strong>Học liệu mở &amp; Chạy mượt mọi nơi</strong>
+                  <p>Nhẹ, nhanh, lưu tiến độ tự động và hoạt động ổn định cả online lẫn offline.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Author Card with Uploaded Wallpaper -->
+          <aside class="author-card">
+            <div class="author-cover">
+              <img src="assets/hero-bg.jpg" alt=" Ảnh nền đại diện tác giả Nguyễn Bảo Nam" />
+              <div class="author-cover-overlay">
+                <span class="author-role-pill">✨ Tác giả &amp; Phát triển</span>
+              </div>
+            </div>
+            <div class="author-body">
+              <div class="author-avatar-row">
+
+                <div>
+                  <br>
+                  <h3 class="author-name">Nguyễn Bảo Nam</h3>
+                  <div class="author-alias">Lukas Nam Nguyen • Founder 12/26 Lab</div>
+                </div>
+              </div>
+
+              <p class="author-bio">
+                Đam mê công nghệ, giáo dục trực quan và xây dựng những công cụ giúp việc học Tin học, Toán và Vật lí trở
+                nên sáng tỏ, khoa học và đầy hứng thú cho mọi người mới bắt đầu.
+              </p>
+
+              <div class="author-meta-list">
+                <div class="author-meta-row">
+                  <span class="meta-k">Dự án</span>
+                  <span class="meta-v">12/26 Lab (Tin • Toán • Lí)</span>
+                </div>
+                <div class="author-meta-row">
+                  <span class="meta-k">Chuyên đề đầu tiên</span>
+                  <span class="meta-v">Tin học 12 › HTML Cơ bản</span>
+                </div>
+              </div>
+
+              <a href="https://github.com/namlucky" target="_blank" rel="noopener noreferrer" class="github-card-link">
+                <div class="gh-left">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path
+                      d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.17-.02-2.12-3.2.69-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.24 2.76.12 3.05.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
+                  </svg>
+                  <div>
+                    <div class="gh-title">namlucky (Lukas Nam Nguyen)</div>
+                    <div class="gh-sub">github.com/namlucky</div>
+                  </div>
+                </div>
+                <span class="gh-arrow">↗</span>
+              </a>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>12/26 Lab</strong> — Xây dựng bởi <strong>Nguyễn Bảo Nam</strong> (<a href="https://github.com/namlucky"
+          target="_blank" rel="noopener noreferrer">namlucky</a>)
+      </div>
+      <div class="muted">Tin học • Toán học • Vật lí — Học bản chất, hiểu tường minh</div>
+    </div>
+  </footer>
+
+  <script src="js/catalog.js"></script>
+  <script src="js/portal.js"></script>
+</body>
+
+</html>
