@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="12/26 Lab" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
+  <link rel="icon" type="image/png" href="assets/icon-192.png" />
+  <meta name="description" content="Khám phá Môn học & Chuyên đề tương tác tại 12/26 Lab — Chọn Môn học (Tin học, Toán học, Vật lí) › Kiến thức Lớp › Chủ đề › Chuyên đề." />
+  <title>Khám phá Môn học — 12/26 Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/portal.css?v=5" />
+</head>
+<body>
+  <!-- Sticky Top Navigation -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand" title="Về trang chủ 12/26 Lab">
+        <span class="brand-mark">12/26</span>
+        <div class="brand-copy">
+          <span class="brand-name">12/26 Lab</span>
+          <span class="brand-tag">Học bản chất • Hiểu tường minh</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Điều hướng chính">
+        <a href="mon-hoc.html" class="nav-link active" aria-current="page">Khám phá Môn học</a>
+        <a href="index.html#architecture" class="nav-link">Cấu trúc Lộ trình</a>
+        <a href="tai-lieu.html" class="nav-link">Tài liệu</a>
+        <a href="index.html#about" class="nav-link">Giới thiệu &amp; Tác giả</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="index.html" class="btn btn-ghost btn-sm mobile-show-link">← Trang chủ</a>
+        <a href="tai-lieu.html" class="btn btn-ghost btn-sm mobile-show-link">📚 Tài liệu</a>
+        <a href="https://github.com/namlucky" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm" title="GitHub của Nguyễn Bảo Nam">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.17-.02-2.12-3.2.69-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.24 2.76.12 3.05.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+          <span>namlucky</span>
+        </a>
+        <button id="portal-theme-btn" class="icon-btn" type="button" aria-label="Đổi giao diện Sáng / Tối" title="Đổi giao diện Sáng / Tối">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Compact Page Header -->
+    <section class="docs-hero-section">
+      <div class="container">
+        <div class="docs-hero-card">
+          <div class="docs-hero-left">
+            <div class="docs-crumb">
+              <a href="index.html">🏠 12/26 Lab</a>
+              <span>›</span>
+              <strong>🧭 Khám phá Môn học &amp; Chuyên đề</strong>
+            </div>
+            <h1>Chọn Môn học › Kiến thức Lớp › Chủ đề › Chuyên đề</h1>
+            <p style="margin-bottom:0;">
+              Không gian riêng giúp bạn chọn nhanh môn học (<strong>Tin học, Toán học, Vật lí</strong>), lọc theo khối lớp và mở thẳng chuyên đề tương tác mà không cần cuộn dài trên trang chủ.
+            </p>
+          </div>
+          <div class="docs-hero-right">
+            <div class="search-box" style="max-width:100%;">
+              <span class="search-icon" aria-hidden="true">🔍</span>
+              <input id="catalog-search" type="search" placeholder="Tìm nhanh: HTML, Lớp 12, Toán, Vật lí..." autocomplete="off" />
+            </div>
+            <a href="tai-lieu.html" class="btn btn-ghost btn-sm" style="width:100%;">
+              📚 Sang Kho Tài Liệu 8 Môn học →
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Full Academic Explorer -->
+    <section id="explore" class="section-block" style="padding-top: 24px;">
+      <div class="container">
+        <!-- Step 1: Subject Cards -->
+        <div class="step-label">Bước 1 — Chọn Môn học</div>
+        <div id="subject-grid" class="subject-grid">
+          <!-- Rendered by portal.js -->
+        </div>
+
+        <!-- Step 2: Grade Filter & Live Breadcrumb Path -->
+        <div class="explorer-bar">
+          <div class="explorer-bar-left">
+            <span class="step-label-inline">Bước 2 — Kiến thức Lớp:</span>
+            <div id="grade-pills" class="grade-pills">
+              <!-- Rendered by portal.js -->
+            </div>
+          </div>
+          <div id="live-breadcrumb" class="live-breadcrumb">
+            <!-- Rendered by portal.js -->
+          </div>
+        </div>
+
+        <!-- Step 3 & 4: Topics & Interactive Modules -->
+        <div id="topics-stage" class="topics-stage">
+          <!-- Rendered by portal.js -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>12/26 Lab</strong> — Xây dựng bởi <strong>Nguyễn Bảo Nam</strong> (<a href="https://github.com/namlucky" target="_blank" rel="noopener noreferrer">namlucky</a>)
+      </div>
+      <div class="muted"><a href="index.html">← Quay lại Trang chủ 12/26 Lab</a></div>
+    </div>
+  </footer>
+
+  <script src="js/catalog.js"></script>
+  <script src="js/portal.js?v=3"></script>
+  <script src="js/pwa.js?v=1" data-root="./"></script>
+</body>
+</html>

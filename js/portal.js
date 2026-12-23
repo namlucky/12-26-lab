@@ -6,8 +6,10 @@
 (function () {
   const CATALOG = window.LAB_1226_CATALOG || [];
   const THEME_KEY = "html_lab_theme_v1"; // Shared with child modules for seamless theme persistence!
+  const LAST_MOD_KEY = "lab_1226_last_module_v1";
 
-  let activeSubjectId = "tin-hoc";
+  const urlMon = new URLSearchParams(window.location.search).get("mon");
+  let activeSubjectId = CATALOG.some(s => s.id === urlMon) ? urlMon : "tin-hoc";
   let activeGrade = "all"; // "all" | 10 | 11 | 12
   let searchQuery = "";
 
@@ -17,6 +19,11 @@
   const topicsStage = document.getElementById("topics-stage");
   const searchInput = document.getElementById("catalog-search");
   const heroStats = document.getElementById("hero-live-stats");
+  const heroSmartCta = document.getElementById("hero-smart-cta");
+  const heroSwitchRow = document.getElementById("hero-switch-row");
+  const heroOpenPickerLink = document.getElementById("hero-open-picker-link");
+  const qsModal = document.getElementById("quick-start-modal");
+  const qsModalBody = document.getElementById("qs-modal-body");
   const themeBtn = document.getElementById("portal-theme-btn");
 
   function esc(str) {
@@ -82,20 +89,139 @@
     return { ready, total };
   }
 
+  function getAllReadyModules() {
+    const list = [];
+    CATALOG.forEach(subj => {
+      subj.grades.forEach(g => {
+        g.topics.forEach(t => {
+          t.modules.forEach(m => {
+            if (m.status === "ready") {
+              list.push({ subj, grade: g, topic: t, mod: m, prog: readModuleProgress(m) });
+            }
+          });
+        });
+      });
+    });
+    return list;
+  }
+
+  function findResumeModule() {
+    const readyList = getAllReadyModules();
+    if (readyList.length === 0) return null;
+
+    // 1. Check explicitly recorded last visited module
+    let lastId = null;
+    try { lastId = localStorage.getItem(LAST_MOD_KEY); } catch {}
+    if (lastId) {
+      const hit = readyList.find(x => x.mod.id === lastId);
+      if (hit) return hit;
+    }
+
+    // 2. Otherwise check if any module already has progress > 0
+    const inProgress = readyList.find(x => {
+      if (!x.mod.storageKey) return false;
+      try {
+        const raw = JSON.parse(localStorage.getItem(x.mod.storageKey) || "{}");
+        return Object.keys(raw).length > 0;
+      } catch {
+        return false;
+      }
+    });
+    return inProgress || null;
+  }
+
+  function openQuickStartModal() {
+    if (!qsModal || !qsModalBody) return;
+    const readyList = getAllReadyModules();
+    qsModalBody.innerHTML = `
+      <div class="qs-list">
+        ${readyList.map(({ subj, grade, mod, prog }) => `
+          <a href="${esc(mod.href)}" class="qs-card" data-record-mod="${esc(mod.id)}">
+            <div class="qs-card-icon">${subj.icon}</div>
+            <div class="qs-card-main">
+              <div class="qs-card-meta">${esc(subj.name)} • ${esc(grade.label)}</div>
+              <div class="qs-card-title">${esc(mod.name)}</div>
+              <div class="qs-card-desc">${esc(mod.summary)}</div>
+              ${prog ? `
+                <div class="qs-card-prog">
+                  <div class="progress-track" style="flex:1;"><div class="progress-fill" style="width:${prog.pct}%"></div></div>
+                  <span>${prog.pct}% (${prog.completed}/${prog.total} bài)</span>
+                </div>
+              ` : ""}
+            </div>
+            <span class="qs-card-go">Học →</span>
+          </a>
+        `).join("")}
+      </div>
+      <div class="qs-footer">
+        <span class="muted" style="font-size:0.83rem;">Muốn xem thêm lộ trình Toán học, Vật lí &amp; các lớp khác?</span>
+        <a href="mon-hoc.html" class="btn btn-ghost btn-sm">🧭 Xem toàn bộ Danh mục Môn học →</a>
+      </div>
+    `;
+    qsModalBody.querySelectorAll("[data-record-mod]").forEach(a => {
+      a.addEventListener("click", () => {
+        try { localStorage.setItem(LAST_MOD_KEY, a.getAttribute("data-record-mod")); } catch {}
+      });
+    });
+    qsModal.classList.remove("hidden");
+  }
+
+  function closeQuickStartModal() {
+    if (qsModal) qsModal.classList.add("hidden");
+  }
+
+  function initSmartHeroCta() {
+    if (!heroSmartCta) return;
+    const resume = findResumeModule();
+    if (resume) {
+      const shortName = resume.mod.name.replace(/^Chuyên đề:\s*/i, "");
+      const pctText = resume.prog && resume.prog.pct > 0 ? ` (${resume.prog.pct}%)` : "";
+      heroSmartCta.textContent = `▶ Học tiếp: ${shortName}${pctText}`;
+      heroSmartCta.onclick = () => {
+        try { localStorage.setItem(LAST_MOD_KEY, resume.mod.id); } catch {}
+        window.location.href = resume.mod.href;
+      };
+      if (heroSwitchRow) heroSwitchRow.classList.remove("hidden");
+    } else {
+      heroSmartCta.textContent = "▶ Vào học ngay";
+      heroSmartCta.onclick = openQuickStartModal;
+      if (heroSwitchRow) heroSwitchRow.classList.add("hidden");
+    }
+
+    if (heroOpenPickerLink) {
+      heroOpenPickerLink.onclick = openQuickStartModal;
+    }
+    if (qsModal) {
+      qsModal.querySelectorAll("[data-close-qs='true']").forEach(el => {
+        el.addEventListener("click", closeQuickStartModal);
+      });
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape" && !qsModal.classList.contains("hidden")) closeQuickStartModal();
+      });
+    }
+  }
+
   function renderHeroStats() {
+    if (!heroStats) return;
     let totalSubjects = CATALOG.length;
     let readyModules = 0;
     let totalModules = 0;
-    let htmlProg = null;
+    let doneLessonsSum = 0;
+    let totalLessonsSum = 0;
 
     CATALOG.forEach(s => {
       const c = countSubjectModules(s);
       readyModules += c.ready;
       totalModules += c.total;
       s.grades.forEach(g => g.topics.forEach(t => t.modules.forEach(m => {
-        if (m.id === "html-co-ban") htmlProg = readModuleProgress(m);
+        if (m.status === "ready") {
+          const p = readModuleProgress(m);
+          if (p) { doneLessonsSum += p.completed; totalLessonsSum += p.total; }
+        }
       })));
     });
+
+    const overallPct = totalLessonsSum ? Math.round((doneLessonsSum / totalLessonsSum) * 100) : 0;
 
     heroStats.innerHTML = `
       <div class="hero-stat">
@@ -107,8 +233,8 @@
         <span>${totalModules} chuyên đề trong lộ trình</span>
       </div>
       <div class="hero-stat">
-        <strong>${htmlProg ? htmlProg.pct + "%" : "0%"} Tiến độ HTML 12</strong>
-        <span>${htmlProg ? `${htmlProg.completed}/${htmlProg.total} bài đã làm chủ` : "Bắt đầu ngay hôm nay"}</span>
+        <strong>${overallPct}% Tiến độ học tập</strong>
+        <span>${doneLessonsSum}/${totalLessonsSum} bài đã làm chủ</span>
       </div>
     `;
   }
@@ -117,6 +243,7 @@
   // Render Subject Selector (Level 1)
   // -------------------------------------------------------
   function renderSubjects() {
+    if (!subjectGrid) return;
     subjectGrid.innerHTML = CATALOG.map(subj => {
       const counts = countSubjectModules(subj);
       const isActive = subj.id === activeSubjectId && !searchQuery.trim();
@@ -149,6 +276,7 @@
   // Render Grade Filter (Level 2) & Breadcrumb
   // -------------------------------------------------------
   function renderGradesAndBreadcrumb() {
+    if (!gradePills || !liveBreadcrumb) return;
     const subj = CATALOG.find(s => s.id === activeSubjectId) || CATALOG[0];
     const grades = subj.grades;
 
@@ -179,6 +307,7 @@
   // Render Topics (Level 3) & Modules (Level 4)
   // -------------------------------------------------------
   function renderTopics() {
+    if (!topicsStage) return;
     const q = searchQuery.trim().toLowerCase();
     const groups = [];
 
@@ -276,15 +405,18 @@
 
   function renderAll() {
     renderHeroStats();
+    initSmartHeroCta();
     renderSubjects();
     renderGradesAndBreadcrumb();
     renderTopics();
   }
 
-  searchInput.addEventListener("input", e => {
-    searchQuery = e.target.value;
-    renderAll();
-  });
+  if (searchInput) {
+    searchInput.addEventListener("input", e => {
+      searchQuery = e.target.value;
+      renderAll();
+    });
+  }
 
   renderAll();
 })();

@@ -3,7 +3,14 @@
 
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="12/26 Lab" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
+  <link rel="icon" type="image/png" href="assets/icon-192.png" />
   <meta name="description"
     content="12/26 Lab — Nền tảng học liệu trực quan, tường minh và khoa học các môn Tin học, Toán học, Vật lí theo lộ trình Lớp › Chủ đề › Chuyên đề. Tác giả: Nguyễn Bảo Nam." />
   <title>12/26 Lab — Học Từ Bản Chất • Tin Học, Toán &amp; Vật Lí Trực Quan</title>
@@ -12,7 +19,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@500;600;700&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="css/portal.css?v=2" />
+  <link rel="stylesheet" href="css/portal.css?v=5" />
 </head>
 
 <body>
@@ -28,13 +35,14 @@
       </a>
 
       <nav class="nav-links" aria-label="Điều hướng chính">
-        <a href="#explore" class="nav-link">Khám phá Môn học</a>
+        <a href="mon-hoc.html" class="nav-link">Khám phá Môn học</a>
         <a href="#architecture" class="nav-link">Cấu trúc Lộ trình</a>
         <a href="tai-lieu.html" class="nav-link">Tài liệu</a>
         <a href="#about" class="nav-link">Giới thiệu &amp; Tác giả</a>
       </nav>
 
       <div class="nav-actions">
+        <a href="mon-hoc.html" class="btn btn-ghost btn-sm mobile-show-link">🧭 Môn học</a>
         <a href="tai-lieu.html" class="btn btn-ghost btn-sm mobile-show-link">📚 Tài liệu</a>
         <a href="https://github.com/namlucky" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm"
           title="GitHub của Nguyễn Bảo Nam">
@@ -82,64 +90,23 @@
             </div>
 
             <div class="hero-cta-row">
-              <a href="modules/tin-hoc/lop-12/lap-trinh-web/html-co-ban/index.html" class="btn btn-primary btn-lg">
-                ▶ Vào học ngay: HTML Cơ bản (Tin 12)
+              <button id="hero-smart-cta" class="btn btn-primary btn-lg" type="button">
+                ▶ Vào học ngay
+              </button>
+              <a href="tai-lieu.html" class="btn btn-glass btn-lg">
+                📚 Kho Tài liệu 8 Môn
               </a>
-              <a href="#explore" class="btn btn-glass btn-lg">
-                🧭 Duyệt danh mục Môn học
-              </a>
-              <a href="#about" class="btn btn-glass btn-lg">
-                👤 Về Tác giả
-              </a>
+            </div>
+            <div id="hero-switch-row" class="hero-switch-row hidden">
+              <button id="hero-open-picker-link" class="hero-subtle-link" type="button">
+                🧭 Hoặc chọn nhanh chuyên đề khác →
+              </button>
             </div>
 
             <div id="hero-live-stats" class="hero-stats">
               <!-- Populated dynamically by portal.js -->
             </div>
           </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Interactive Academic Explorer: Subject > Grade > Topic > Module -->
-    <section id="explore" class="section-block">
-      <div class="container">
-        <div class="section-header">
-          <div>
-            <span class="eyebrow">KHÁM PHÁ LỘ TRÌNH HỌC TẬP</span>
-            <h2>Chọn Môn học › Kiến thức Lớp › Chủ đề › Chuyên đề</h2>
-            <p class="muted">Kiến trúc phân cấp rõ ràng, đồng bộ — sẵn sàng mở rộng thêm nhiều chuyên đề Tin học, Toán
-              học và Vật lí.</p>
-          </div>
-          <div class="search-box">
-            <span class="search-icon" aria-hidden="true">🔍</span>
-            <input id="catalog-search" type="search" placeholder="Tìm nhanh: HTML, Lớp 12, Toán, Vật lí..."
-              autocomplete="off" />
-          </div>
-        </div>
-
-        <!-- Step 1: Subject Cards -->
-        <div class="step-label">Bước 1 — Chọn Môn học</div>
-        <div id="subject-grid" class="subject-grid">
-          <!-- Rendered by portal.js -->
-        </div>
-
-        <!-- Step 2: Grade Filter & Live Breadcrumb Path -->
-        <div class="explorer-bar">
-          <div class="explorer-bar-left">
-            <span class="step-label-inline">Bước 2 — Kiến thức Lớp:</span>
-            <div id="grade-pills" class="grade-pills">
-              <!-- Rendered by portal.js -->
-            </div>
-          </div>
-          <div id="live-breadcrumb" class="live-breadcrumb">
-            <!-- Rendered by portal.js -->
-          </div>
-        </div>
-
-        <!-- Step 3 & 4: Topics & Interactive Modules -->
-        <div id="topics-stage" class="topics-stage">
-          <!-- Rendered by portal.js -->
         </div>
       </div>
     </section>
@@ -281,6 +248,23 @@
     </section>
   </main>
 
+  <!-- Quick-Start Module Picker Modal (Option 1 + 2) -->
+  <div id="quick-start-modal" class="portal-modal hidden" role="dialog" aria-modal="true" aria-labelledby="qs-modal-title">
+    <div class="portal-modal-backdrop" data-close-qs="true"></div>
+    <div class="portal-modal-dialog" style="max-width:640px;">
+      <div class="portal-modal-header">
+        <div>
+          <h2 id="qs-modal-title">🚀 Bạn muốn bắt đầu học chuyên đề nào?</h2>
+          <p class="muted" style="margin:2px 0 0;font-size:0.84rem;">Danh sách các chuyên đề tương tác đã sẵn sàng trên 12/26 Lab.</p>
+        </div>
+        <button class="icon-btn" type="button" data-close-qs="true" aria-label="Đóng">✕</button>
+      </div>
+      <div class="portal-modal-body" id="qs-modal-body">
+        <!-- Populated dynamically from catalog.js by portal.js -->
+      </div>
+    </div>
+  </div>
+
   <footer class="footer">
     <div class="container footer-inner">
       <div>
@@ -292,7 +276,8 @@
   </footer>
 
   <script src="js/catalog.js"></script>
-  <script src="js/portal.js"></script>
+  <script src="js/portal.js?v=3"></script>
+  <script src="js/pwa.js?v=1" data-root="./"></script>
 </body>
 
 </html>

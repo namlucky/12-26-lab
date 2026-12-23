@@ -7,6 +7,7 @@
   const LESSONS = [...(window.HTML_LESSONS_PART1 || []), ...(window.HTML_LESSONS_PART2 || [])];
   const STORAGE_KEY = "html_lab_progress_v1";
   const THEME_KEY = "html_lab_theme_v1";
+  try { localStorage.setItem("lab_1226_last_module_v1", "html-co-ban"); } catch {}
 
   // -------------------------------------------------------
   // Progress Store (localStorage)
