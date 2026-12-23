@@ -171,7 +171,7 @@
             <button class="nav-item ${isActive ? "active" : ""} ${p.completed ? "done" : ""}" data-open-lesson="${l.id}" type="button">
               <span class="nav-num">${p.completed ? "✓" : l.id}</span>
               <span class="nav-label">${esc(l.shortTitle)}</span>
-              <span class="nav-badge">${p.partsDone}/4</span>
+              <span class="nav-badge" title="Số chế độ thực hành đã hoàn thành (Trắc nghiệm • Điền mã • Gõ Code • Săn lỗi)">${p.partsDone}/4 mục</span>
             </button>
           `;
         }).join("")}
@@ -643,7 +643,9 @@
           ["<dl> / <dt> / <dd>", "Danh sách mô tả: Thuật ngữ (dt) và Giải thích (dd)"],
           ["<table>, <caption>, <thead>, <tbody>, <tfoot>", "Khung bảng, tên bảng và 3 vùng Đầu – Thân – Chân"],
           ["<tr>, <th>, <td>", "Hàng ngang / Ô tiêu đề đậm / Ô dữ liệu"],
-          ["colspan / rowspan", "Gộp ngang nhiều cột / Gộp dọc nhiều hàng (nhớ trừ ô chiếm chỗ!)"]
+          ["colspan / rowspan", "Gộp ngang nhiều cột / Gộp dọc nhiều hàng (nhớ trừ ô chiếm chỗ!)"],
+          ["style='border: 2px solid blue; width/height'", "Kẻ viền bảng (độ dày px + kiểu viền + màu) & chỉnh kích thước bảng/hàng"],
+          ["cellpadding / cellspacing", "Khoảng đệm BÊN TRONG ô (tới chữ) / Khoảng cách GIỮA các ô cạnh nhau"]
         ]
       },
       {
@@ -653,7 +655,8 @@
           ["ten-thu-muc/ và ../", "Đi XUỐNG 1 cấp thư mục / Đi LÊN 1 cấp thư mục cha"],
           ["<img src='...' alt='...'>", "Chèn hình ảnh (phần tử rỗng, luôn có alt!)"],
           ["<audio controls> / <video controls>", "Chèn âm thanh & video chuẩn HTML5"],
-          ["<iframe src='...' title='...'></iframe>", "Nhúng trang web khác / bản đồ / video vào khung nội tuyến"]
+          ["<a href='...'><img src='...' alt='...'></a>", "Lồng hình ảnh vào thẻ liên kết để biến ảnh/logo thành nút chuyển trang"],
+          ["<a target='khung'> + <iframe id/name='khung'>", "Bấm liên kết để đổi trang hiển thị (thethao.html / nghethuat.html) ngay bên trong khung iframe"]
         ]
       }
     ];

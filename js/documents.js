@@ -127,11 +127,11 @@
   }
 
   function saveCustomDocs() {
-    try { localStorage.setItem(DRAFT_KEY, JSON.stringify(customDocs)); } catch {}
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify(customDocs)); } catch { }
   }
 
   function saveDeletedIds() {
-    try { localStorage.setItem(DELETED_KEY, JSON.stringify(deletedIds)); } catch {}
+    try { localStorage.setItem(DELETED_KEY, JSON.stringify(deletedIds)); } catch { }
   }
 
   function getAllDocs() {
@@ -179,7 +179,7 @@
   function applyTheme(t) {
     document.documentElement.setAttribute("data-theme", t);
     themeBtn.textContent = t === "dark" ? "☀️" : "🌙";
-    try { localStorage.setItem(THEME_KEY, t); } catch {}
+    try { localStorage.setItem(THEME_KEY, t); } catch { }
   }
   applyTheme((() => { try { return localStorage.getItem(THEME_KEY) || "light"; } catch { return "light"; } })());
   themeBtn.addEventListener("click", () => {
@@ -365,8 +365,8 @@
     resultBar.innerHTML = `
       <div>
         ${useFolderBrowser
-          ? `Môn <strong>${subjObj.icon} ${esc(subjObj.full)}</strong>: <strong>${childFolders.length}</strong> thư mục • <strong>${visibleFiles.length}</strong> tệp ở cấp này <span class="muted">(tổng ${filtered.length} tệp cả môn)</span>`
-          : `Hiển thị <strong>${filtered.length}</strong> tài liệu ${subjObj ? `cho môn <strong>${subjObj.icon} ${esc(subjObj.full)}</strong>` : "trên <strong>tất cả 8 môn học</strong>"}`}
+        ? `Môn <strong>${subjObj.icon} ${esc(subjObj.full)}</strong>: <strong>${childFolders.length}</strong> thư mục • <strong>${visibleFiles.length}</strong> tệp ở cấp này <span class="muted">(tổng ${filtered.length} tệp cả môn)</span>`
+        : `Hiển thị <strong>${filtered.length}</strong> tài liệu ${subjObj ? `cho môn <strong>${subjObj.icon} ${esc(subjObj.full)}</strong>` : "trên <strong>tất cả 8 môn học</strong>"}`}
       </div>
       ${isAdminMode && totalPending > 0 ? `<span class="draft-indicator">⚡ Chế độ Tác giả: Có ${totalPending} thay đổi chưa đẩy — bấm "Quản lý &amp; Đăng tài liệu" để lưu lên GitHub!</span>` : ""}
     `;
@@ -444,8 +444,8 @@
           <h3>${subjObj ? `Tài liệu môn ${esc(subjObj.full)} đang được cập nhật` : "Không tìm thấy tài liệu phù hợp"}</h3>
           <p class="muted" style="max-width:520px;margin:6px auto 14px;">
             ${subjObj
-              ? "Tác giả sẽ sớm bổ sung đề cương, tóm tắt lý thuyết và đề thi cho môn học này. Bạn hãy thử chọn môn khác hoặc quay lại sau nhé!"
-              : "Hãy thử từ khóa khác hoặc bấm 'Hiện tất cả 8 môn' để xem toàn bộ kho tài liệu."}
+          ? "Tác giả sẽ sớm bổ sung đề cương, tóm tắt lý thuyết và đề thi cho môn học này. Bạn hãy thử chọn môn khác hoặc quay lại sau nhé!"
+          : "Hãy thử từ khóa khác hoặc bấm 'Hiện tất cả 8 môn' để xem toàn bộ kho tài liệu."}
           </p>
           ${isAdminMode ? `<button id="empty-add-doc-btn" class="btn btn-primary btn-sm" type="button">🛠️ Thêm tài liệu ${subjObj ? `môn ${esc(subjObj.name)}` : ""} (Admin)</button>` : ""}
         </div>
@@ -501,13 +501,13 @@
 
           <div class="file-actions">
             ${links.canPreview
-              ? `<button class="btn btn-ghost btn-sm" data-preview-id="${esc(doc.id)}" type="button">👁 Xem trước</button>`
-              : ""}
+          ? `<button class="btn btn-ghost btn-sm" data-preview-id="${esc(doc.id)}" type="button">👁 Xem trước</button>`
+          : ""}
             ${links.isExternal
-              ? `<a href="${esc(links.downloadUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="flex:1;">
+          ? `<a href="${esc(links.downloadUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="flex:1;">
                   ${links.isDriveFolder ? "📂 Mở thư mục Drive ↗" : "⬇ Tải xuống ngay"}
                 </a>`
-              : `<a href="${esc(links.downloadUrl)}" download class="btn btn-primary btn-sm" style="flex:1;">⬇ Tải xuống ngay</a>`}
+          : `<a href="${esc(links.downloadUrl)}" download class="btn btn-primary btn-sm" style="flex:1;">⬇ Tải xuống ngay</a>`}
           </div>
         </article>
       `;
@@ -725,9 +725,9 @@ window.LAB_1226_DOCUMENTS = ${JSON.stringify(merged, null, 2)};
         <div style="font-size:0.82rem;font-weight:700;color:var(--text-muted);margin-bottom:8px;">Danh sách hiện tại (${all.length} tài liệu — bấm 🗑️ để xóa khỏi danh sách rồi Lưu lên GitHub):</div>
         <div class="manage-list">
           ${all.map(d => {
-            const subj = SUBJECTS.find(s => s.id === d.subject);
-            const isDraft = customDocs.some(c => c.id === d.id);
-            return `
+        const subj = SUBJECTS.find(s => s.id === d.subject);
+        const isDraft = customDocs.some(c => c.id === d.id);
+        return `
               <div class="manage-row">
                 <div>
                   <strong>${subj ? subj.icon : "📄"} ${esc(d.title)}</strong>
@@ -736,7 +736,7 @@ window.LAB_1226_DOCUMENTS = ${JSON.stringify(merged, null, 2)};
                 <button class="btn btn-ghost btn-sm" data-del-any="${esc(d.id)}" type="button" style="color:#dc2626;border-color:rgba(220,38,38,0.3);">🗑️ Xóa</button>
               </div>
             `;
-          }).join("")}
+      }).join("")}
         </div>
       `;
     }
@@ -922,7 +922,7 @@ window.LAB_1226_DOCUMENTS = ${JSON.stringify(merged, null, 2)};
     if (candidateHash === ADMIN_PWD_HASH) {
       failedAttempts = 0;
       isAdminMode = true;
-      try { sessionStorage.setItem(ADMIN_SESSION_KEY, ADMIN_PWD_HASH); } catch {}
+      try { sessionStorage.setItem(ADMIN_SESSION_KEY, ADMIN_PWD_HASH); } catch { }
       closeLoginModal();
       syncAdminUI();
       renderAll();
@@ -943,7 +943,7 @@ window.LAB_1226_DOCUMENTS = ${JSON.stringify(merged, null, 2)};
 
   logoutBtn.addEventListener("click", () => {
     isAdminMode = false;
-    try { sessionStorage.removeItem(ADMIN_SESSION_KEY); } catch {}
+    try { sessionStorage.removeItem(ADMIN_SESSION_KEY); } catch { }
     syncAdminUI();
     renderAll();
     showToast("🔒 Đã đăng xuất khỏi chế độ Quản trị.");

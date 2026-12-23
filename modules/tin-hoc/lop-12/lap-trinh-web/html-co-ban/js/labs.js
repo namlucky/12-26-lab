@@ -677,9 +677,21 @@ Nghĩa mẹ   như nước trong nguồn chảy ra`;
       }
     };
 
+    let lab8Tab = "span"; // "span" | "style"
     let activePresetKey = "rowspan";
     let selectedCellId = "c4";
     let autoTrackMobile = true;
+
+    // Tab 2 (Style: border, width, height, cellpadding, cellspacing) state
+    let stBorderPx = 2;
+    let stBorderStyle = "solid";
+    let stBorderColor = "#4f46e5";
+    let stCollapse = false;
+    let stTableWidth = 100;
+    let stRowHeight = 46;
+    let stCellPadding = 12;
+    let stCellSpacing = 8;
+    let stXray = true;
 
     // Compute seat occupancy matrix for the "Ghost Seat Map"
     function buildSeatMap(preset) {
@@ -730,6 +742,121 @@ Nghĩa mẹ   như nước trong nguồn chảy ra`;
     }
 
     function draw(trackDirection) {
+      if (lab8Tab === "style") {
+        const borderVal = `${stBorderPx}px ${stBorderStyle} ${stBorderColor}`;
+        const collapseCss = stCollapse ? " border-collapse: collapse;" : "";
+        const tableStyle = `width: ${stTableWidth}%; border: ${borderVal};${collapseCss}`;
+        const cellStyle = `border: ${borderVal};`;
+        const codeStr = `<table cellpadding="${stCellPadding}" cellspacing="${stCellSpacing}"\n       style="${tableStyle}">\n  <tr style="height: ${stRowHeight}px;">\n    <th style="${cellStyle}">Môn học</th>\n    <th style="${cellStyle}">Điểm</th>\n  </tr>\n  <tr style="height: ${stRowHeight}px;">\n    <td style="${cellStyle}">Tin học 12</td>\n    <td style="${cellStyle}">9.5</td>\n  </tr>\n  <tr style="height: ${stRowHeight}px;">\n    <td style="${cellStyle}">Toán học</td>\n    <td style="${cellStyle}">9.0</td>\n  </tr>\n</table>`;
+
+        const previewTableBg = stXray && !stCollapse && stCellSpacing > 0 ? "#fed7aa" : "#ffffff";
+        const previewCellBg = stXray && stCellPadding > 0 ? "#dcfce7" : "#ffffff";
+        const innerSpanStyle = stXray ? "background:#ffffff;padding:2px 6px;border-radius:4px;display:inline-block;" : "";
+
+        container.innerHTML = `
+          <div class="lab-header">
+            <div class="lab-title-group">
+              <h2>🔬 Phòng Thí Nghiệm 8 (2-trong-1): Gộp Ô &amp; Xưởng Định Dạng Bảng</h2>
+              <p>Kéo thanh trượt để nhìn tận mắt <code>border</code>, <code>width</code>, <code>height</code>, <code>cellpadding</code> và <code>cellspacing</code> hoạt động ra sao!</p>
+            </div>
+          </div>
+          <div class="lab-body">
+            <div class="lab-controls">
+              <button class="lab-chip" data-l8-tab="span" type="button">🧩 1. X-Quang Gộp ô (colspan / rowspan)</button>
+              <button class="lab-chip active" data-l8-tab="style" type="button">🎨 2. Viền (border), Kích thước &amp; Padding/Spacing</button>
+            </div>
+
+            <div class="lab-controls" style="gap:12px;">
+              <label style="font-size:0.83rem;display:flex;align-items:center;gap:6px;">
+                Độ dày viền (<code>${stBorderPx}px</code>):
+                <input id="l8-bpx" type="range" min="1" max="6" value="${stBorderPx}" />
+              </label>
+              <label style="font-size:0.83rem;display:flex;align-items:center;gap:6px;">
+                Kiểu viền:
+                <select id="l8-bstyle" style="padding:5px 8px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface);">
+                  <option value="solid" ${stBorderStyle === "solid" ? "selected" : ""}>solid (Nét liền)</option>
+                  <option value="dashed" ${stBorderStyle === "dashed" ? "selected" : ""}>dashed (Nét đứt)</option>
+                  <option value="dotted" ${stBorderStyle === "dotted" ? "selected" : ""}>dotted (Nét chấm)</option>
+                  <option value="double" ${stBorderStyle === "double" ? "selected" : ""}>double (Nét đôi)</option>
+                </select>
+              </label>
+              <label style="font-size:0.83rem;display:flex;align-items:center;gap:6px;">
+                Màu viền:
+                <input id="l8-bcolor" type="color" value="${stBorderColor}" style="width:34px;height:30px;border:none;cursor:pointer;" />
+              </label>
+            </div>
+
+            <div class="lab-controls" style="gap:12px;">
+              <label style="font-size:0.83rem;display:flex;align-items:center;gap:6px;">
+                <code>width</code> bảng (${stTableWidth}%):
+                <input id="l8-w" type="range" min="55" max="100" value="${stTableWidth}" />
+              </label>
+              <label style="font-size:0.83rem;display:flex;align-items:center;gap:6px;">
+                <code>height</code> hàng (${stRowHeight}px):
+                <input id="l8-h" type="range" min="32" max="76" value="${stRowHeight}" />
+              </label>
+            </div>
+
+            <div class="lab-controls" style="gap:12px;">
+              <label style="font-size:0.83rem;display:flex;align-items:center;gap:6px;">
+                🟩 <code>cellpadding</code> (${stCellPadding}px):
+                <input id="l8-pad" type="range" min="0" max="24" value="${stCellPadding}" />
+              </label>
+              <label style="font-size:0.83rem;display:flex;align-items:center;gap:6px;">
+                🟧 <code>cellspacing</code> (${stCellSpacing}px):
+                <input id="l8-spc" type="range" min="0" max="20" value="${stCellSpacing}" ${stCollapse ? "disabled" : ""} />
+              </label>
+              <button class="lab-chip ${stCollapse ? "active" : ""}" id="l8-collapse" type="button">
+                border-collapse: ${stCollapse ? "collapse (Gộp nét)" : "separate (Tách ô)"}
+              </button>
+              <button class="lab-chip ${stXray ? "active" : ""}" id="l8-xray" type="button">
+                🔍 Tô màu X-quang Padding/Spacing: ${stXray ? "BẬT" : "Tắt"}
+              </button>
+            </div>
+
+            ${stCollapse ? `<div class="callout warn" style="margin-top:0;">💡 Khi bật <code>border-collapse: collapse</code>, các ô dính khít lại thành 1 nét viền duy nhất nên <code>cellspacing</code> sẽ tạm ẩn về 0!</div>` : ""}
+
+            <div class="lab-split">
+              <div class="lab-panel">
+                <div class="lab-panel-title">1. Bảng hiển thị trực tiếp ${stXray ? "(🟩 = cellpadding | 🟧 = cellspacing)" : ""}</div>
+                <div class="lab-preview-frame" style="overflow-x:auto;">
+                  <table style="width:${stTableWidth}%;border:${borderVal};border-collapse:${stCollapse ? "collapse" : "separate"};border-spacing:${stCollapse ? 0 : stCellSpacing}px;background:${previewTableBg};margin:0 auto;">
+                    <tr style="height:${stRowHeight}px;">
+                      <th style="border:${borderVal};padding:${stCellPadding}px;background:${stXray ? "#bbf7d0" : "#eef2ff"};"><span style="${innerSpanStyle}">Môn học</span></th>
+                      <th style="border:${borderVal};padding:${stCellPadding}px;background:${stXray ? "#bbf7d0" : "#eef2ff"};"><span style="${innerSpanStyle}">Điểm</span></th>
+                    </tr>
+                    <tr style="height:${stRowHeight}px;">
+                      <td style="border:${borderVal};padding:${stCellPadding}px;background:${previewCellBg};"><span style="${innerSpanStyle}">Tin học 12</span></td>
+                      <td style="border:${borderVal};padding:${stCellPadding}px;background:${previewCellBg};"><span style="${innerSpanStyle}">9.5</span></td>
+                    </tr>
+                    <tr style="height:${stRowHeight}px;">
+                      <td style="border:${borderVal};padding:${stCellPadding}px;background:${previewCellBg};"><span style="${innerSpanStyle}">Toán học</span></td>
+                      <td style="border:${borderVal};padding:${stCellPadding}px;background:${previewCellBg};"><span style="${innerSpanStyle}">9.0</span></td>
+                    </tr>
+                  </table>
+                </div>
+              </div>
+              <div class="lab-panel">
+                <div class="lab-panel-title">2. Mã HTML tương ứng (Cập nhật trực tiếp)</div>
+                <div class="code-block" style="margin:0;"><pre>${esc(codeStr)}</pre></div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        container.querySelectorAll("[data-l8-tab]").forEach(b => b.addEventListener("click", () => { lab8Tab = b.getAttribute("data-l8-tab"); draw(); }));
+        container.querySelector("#l8-bpx").addEventListener("input", e => { stBorderPx = Number(e.target.value); draw(); });
+        container.querySelector("#l8-bstyle").addEventListener("change", e => { stBorderStyle = e.target.value; draw(); });
+        container.querySelector("#l8-bcolor").addEventListener("input", e => { stBorderColor = e.target.value; draw(); });
+        container.querySelector("#l8-w").addEventListener("input", e => { stTableWidth = Number(e.target.value); draw(); });
+        container.querySelector("#l8-h").addEventListener("input", e => { stRowHeight = Number(e.target.value); draw(); });
+        container.querySelector("#l8-pad").addEventListener("input", e => { stCellPadding = Number(e.target.value); draw(); });
+        container.querySelector("#l8-spc").addEventListener("input", e => { stCellSpacing = Number(e.target.value); draw(); });
+        container.querySelector("#l8-collapse").addEventListener("click", () => { stCollapse = !stCollapse; draw(); });
+        container.querySelector("#l8-xray").addEventListener("click", () => { stXray = !stXray; draw(); });
+        return;
+      }
+
       const preset = presets[activePresetKey];
       const seatMap = buildSeatMap(preset);
       const selInfo = findSelectedCell(preset);
@@ -793,11 +920,15 @@ Nghĩa mẹ   như nước trong nguồn chảy ra`;
       container.innerHTML = `
         <div class="lab-header">
           <div class="lab-title-group">
-            <h2>🔬 Phòng Thí Nghiệm 8 (ĐẶC BIỆT): X-Quang Bảng &amp; Giải Mã Colspan / Rowspan</h2>
-            <p>Bấm vào BẤT KỲ Ô NÀO trên bảng để thấy dòng code tương ứng sáng lên + Bản đồ "Chỗ Ngồi Bóng Ma"!</p>
+            <h2>🔬 Phòng Thí Nghiệm 8 (2-trong-1): Gộp Ô &amp; Xưởng Định Dạng Bảng</h2>
+            <p>Bấm vào BẤT KỲ Ô NÀO trên bảng để thấy dòng code tương ứng sáng lên + chuyển sang Tab 2 để thử <code>border</code>, <code>cellpadding</code>, <code>cellspacing</code>!</p>
           </div>
         </div>
         <div class="lab-body">
+          <div class="lab-controls">
+            <button class="lab-chip active" data-l8-tab="span" type="button">🧩 1. X-Quang Gộp ô (colspan / rowspan)</button>
+            <button class="lab-chip" data-l8-tab="style" type="button">🎨 2. Viền (border), Kích thước &amp; Padding/Spacing</button>
+          </div>
           <div class="lab-controls">
             ${Object.entries(presets).map(([k, p]) => `
               <button class="lab-chip ${activePresetKey === k ? "active" : ""}" data-l8-preset="${k}">${p.label}</button>
@@ -835,6 +966,8 @@ Nghĩa mẹ   như nước trong nguồn chảy ra`;
           </div>
         </div>
       `;
+
+      container.querySelectorAll("[data-l8-tab]").forEach(b => b.addEventListener("click", () => { lab8Tab = b.getAttribute("data-l8-tab"); draw(); }));
 
       container.querySelectorAll("[data-l8-preset]").forEach(btn => {
         btn.addEventListener("click", () => {
@@ -913,8 +1046,47 @@ Nghĩa mẹ   như nước trong nguồn chảy ra`;
       { label: "TH6: Sang nhánh khác", from: "bai-viet/nang-cao/duong-dan.html", to: "tai-nguyen/hinh-anh/logo.png" }
     ];
 
+    let lab9Tab = "paths"; // "paths" | "imglink"
     let fromPath = "index.html";
     let toPath = "bai-viet/nang-cao/duong-dan.html";
+
+    // Tab 2 (Image inside <a>) state
+    const imgLinkPresets = {
+      logo: {
+        label: "🏠 Logo về Trang chủ",
+        href: "index.html",
+        srcName: "images/logo-1226.png",
+        alt: "Về trang chủ 12/26 Lab",
+        title: "Bấm để quay về Trang chủ",
+        newTab: false,
+        width: 190,
+        svg: `<svg xmlns='http://www.w3.org/2000/svg' width='260' height='96' viewBox='0 0 260 96'><defs><linearGradient id='lg' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='%234f46e5'/><stop offset='100%' stop-color='%23ea580c'/></linearGradient></defs><rect width='260' height='96' rx='18' fill='url(%23lg)'/><text x='130' y='48' fill='white' font-size='26' font-weight='bold' text-anchor='middle' font-family='sans-serif'>12/26 LAB</text><text x='130' y='72' fill='%23fef3c7' font-size='13' text-anchor='middle' font-family='sans-serif'>🏠 Bấm logo để về Trang chủ</text></svg>`
+      },
+      wiki: {
+        label: "🌐 Banner mở Tab mới",
+        href: "https://vi.wikipedia.org/wiki/HTML",
+        srcName: "images/banner-html.jpg",
+        alt: "Đọc bài viết HTML trên Wikipedia",
+        title: "Mở Wikipedia ở tab mới",
+        newTab: true,
+        width: 240,
+        svg: `<svg xmlns='http://www.w3.org/2000/svg' width='280' height='110' viewBox='0 0 280 110'><rect width='280' height='110' rx='16' fill='%230284c7'/><text x='140' y='46' fill='white' font-size='20' font-weight='bold' text-anchor='middle' font-family='sans-serif'>WIKIPEDIA • HTML5</text><text x='140' y='74' fill='%23e0f2fe' font-size='13' text-anchor='middle' font-family='sans-serif'>Bấm ảnh để mở ở Tab mới ↗</text></svg>`
+      },
+      product: {
+        label: "📘 Ảnh sách xem chi tiết",
+        href: "san-pham/sach-tin-12.html",
+        srcName: "images/sach-tin-12.png",
+        alt: "Xem chi tiết sách Tin học 12",
+        title: "Xem chi tiết tài liệu Tin học 12",
+        newTab: false,
+        width: 210,
+        svg: `<svg xmlns='http://www.w3.org/2000/svg' width='240' height='120' viewBox='0 0 240 120'><rect width='240' height='120' rx='14' fill='%23059669'/><text x='120' y='52' fill='white' font-size='19' font-weight='bold' text-anchor='middle' font-family='sans-serif'>📘 SÁCH TIN HỌC 12</text><text x='120' y='80' fill='%23d1fae5' font-size='13' text-anchor='middle' font-family='sans-serif'>Nhấn vào ảnh để xem chi tiết</text></svg>`
+      }
+    };
+    let ilPreset = "logo";
+    let ilNewTab = false;
+    let ilWidth = 210;
+    let ilClickedMsg = "";
 
     function computeRelativePath(from, to) {
       if (from === to) return { rel: "#", steps: [{ badge: "Cùng 1 tệp", text: "Đang đứng tại chính tệp đích rồi!" }] };
@@ -945,6 +1117,76 @@ Nghĩa mẹ   như nước trong nguồn chảy ra`;
     }
 
     function draw() {
+      if (lab9Tab === "imglink") {
+        const p = imgLinkPresets[ilPreset];
+        const targetPart = ilNewTab ? ` target="_blank" rel="noopener"` : "";
+        const codeStr = `<a href="${p.href}"${targetPart}\n   title="${p.title}">\n  <img src="${p.srcName}"\n       alt="${p.alt}"\n       width="${ilWidth}">\n</a>`;
+
+        container.innerHTML = `
+          <div class="lab-header">
+            <div class="lab-title-group">
+              <h2>🔬 Phòng Thí Nghiệm 9 (2-trong-1): Đường Dẫn &amp; Lồng Ảnh Vào Liên Kết</h2>
+              <p>Rê chuột và <strong>bấm trực tiếp vào bức ảnh bên dưới</strong> để trải nghiệm cách <code>&lt;a&gt;</code> bọc <code>&lt;img&gt;</code> biến ảnh thành nút chuyển trang!</p>
+            </div>
+          </div>
+          <div class="lab-body">
+            <div class="lab-controls">
+              <button class="lab-chip" data-l9-tab="paths" type="button">🗺️ 1. Bản Đồ Đường Dẫn Tương Đối</button>
+              <button class="lab-chip active" data-l9-tab="imglink" type="button">🖼️ 2. Lồng &lt;img&gt; vào &lt;a&gt; (Ảnh bấm được)</button>
+            </div>
+            <div class="lab-controls">
+              ${Object.entries(imgLinkPresets).map(([k, item]) => `
+                <button class="lab-chip ${ilPreset === k ? "active" : ""}" data-il-preset="${k}" type="button">${item.label}</button>
+              `).join("")}
+            </div>
+            <div class="lab-controls" style="gap:12px;">
+              <label style="font-size:0.84rem;display:flex;align-items:center;gap:6px;">
+                <code>width="${ilWidth}"</code>:
+                <input id="l9-il-w" type="range" min="140" max="280" value="${ilWidth}" />
+              </label>
+              <button class="lab-chip ${ilNewTab ? "active" : ""}" id="l9-il-blank" type="button">
+                target="_blank" (Mở tab mới): ${ilNewTab ? "BẬT" : "Tắt"}
+              </button>
+            </div>
+            <div class="lab-split">
+              <div class="lab-panel">
+                <div class="lab-panel-title">Mã HTML lồng &lt;img&gt; trong &lt;a&gt;</div>
+                <div class="code-block" style="margin:0;"><pre>${esc(codeStr)}</pre></div>
+              </div>
+              <div class="lab-panel">
+                <div class="lab-panel-title">Kết quả hiển thị (Hãy bấm thử vào ảnh!)</div>
+                <div class="lab-preview-frame" style="text-align:center;">
+                  <a id="l9-demo-imglink" href="${esc(p.href)}" title="${esc(p.title)}" style="display:inline-block;cursor:pointer;transition:transform 0.16s;">
+                    <img src="data:image/svg+xml;utf8,${p.svg}" alt="${esc(p.alt)}" width="${ilWidth}" style="max-width:100%;border-radius:12px;box-shadow:0 6px 16px rgba(15,23,42,0.16);" />
+                  </a>
+                  <p style="margin:10px 0 0;font-size:0.82rem;color:#475569;">
+                    👆 Chú ý khi rê chuột vào ảnh: con trỏ đổi thành <strong>bàn tay bấm được</strong> và hiện chú thích từ <code>title</code>!
+                  </p>
+                  ${ilClickedMsg ? `<div class="callout tip" style="margin:10px 0 0;text-align:left;font-size:0.83rem;">${ilClickedMsg}</div>` : ""}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        container.querySelectorAll("[data-l9-tab]").forEach(b => b.addEventListener("click", () => { lab9Tab = b.getAttribute("data-l9-tab"); draw(); }));
+        container.querySelectorAll("[data-il-preset]").forEach(b => b.addEventListener("click", () => {
+          ilPreset = b.getAttribute("data-il-preset");
+          ilNewTab = imgLinkPresets[ilPreset].newTab;
+          ilWidth = imgLinkPresets[ilPreset].width;
+          ilClickedMsg = "";
+          draw();
+        }));
+        container.querySelector("#l9-il-w").addEventListener("input", e => { ilWidth = Number(e.target.value); draw(); });
+        container.querySelector("#l9-il-blank").addEventListener("click", () => { ilNewTab = !ilNewTab; draw(); });
+        container.querySelector("#l9-demo-imglink").addEventListener("click", e => {
+          e.preventDefault();
+          ilClickedMsg = `✅ <strong>Mô phỏng thành công!</strong> Bạn vừa bấm vào <code>&lt;img&gt;</code> bên trong <code>&lt;a&gt;</code> → Trình duyệt sẽ mở <code>${esc(p.href)}</code> ${ilNewTab ? "ở <strong>một Tab mới</strong> (nhờ <code>target=\"_blank\"</code>)" : "ngay trên <strong>tab hiện tại</strong>"}!`;
+          draw();
+        });
+        return;
+      }
+
       const { rel, steps } = computeRelativePath(fromPath, toPath);
       const isImg = toPath.endsWith(".png");
       const tagPreview = isImg
@@ -954,11 +1196,15 @@ Nghĩa mẹ   như nước trong nguồn chảy ra`;
       container.innerHTML = `
         <div class="lab-header">
           <div class="lab-title-group">
-            <h2>🔬 Phòng Thí Nghiệm 9 (ĐẶC BIỆT): Bản Đồ Đường Dẫn Tương Đối Tương Tác</h2>
-            <p>Chọn tệp <strong>Đang đứng (From)</strong> và tệp <strong>Đích đến (To)</strong> hoặc bấm các trường hợp mẫu để xem đường đi từng bước!</p>
+            <h2>🔬 Phòng Thí Nghiệm 9 (2-trong-1): Đường Dẫn &amp; Lồng Ảnh Vào Liên Kết</h2>
+            <p>Chọn tệp <strong>Đang đứng (From)</strong> và tệp <strong>Đích đến (To)</strong> hoặc chuyển sang Tab 2 để thử nghiệm lồng <code>&lt;img&gt;</code> trong <code>&lt;a&gt;</code>!</p>
           </div>
         </div>
         <div class="lab-body">
+          <div class="lab-controls">
+            <button class="lab-chip active" data-l9-tab="paths" type="button">🗺️ 1. Bản Đồ Đường Dẫn Tương Đối</button>
+            <button class="lab-chip" data-l9-tab="imglink" type="button">🖼️ 2. Lồng &lt;img&gt; vào &lt;a&gt; (Ảnh bấm được)</button>
+          </div>
           <div class="lab-controls">
             ${quickCases.map((qc, i) => `
               <button class="lab-chip ${fromPath === qc.from && toPath === qc.to ? "active" : ""}" data-l9-case="${i}">${qc.label}</button>
@@ -1028,6 +1274,8 @@ Nghĩa mẹ   như nước trong nguồn chảy ra`;
         `;
       }
 
+      container.querySelectorAll("[data-l9-tab]").forEach(b => b.addEventListener("click", () => { lab9Tab = b.getAttribute("data-l9-tab"); draw(); }));
+
       container.querySelectorAll("[data-l9-case]").forEach(btn => {
         btn.addEventListener("click", () => {
           const qc = quickCases[Number(btn.getAttribute("data-l9-case"))];
@@ -1094,6 +1342,50 @@ Nghĩa mẹ   như nước trong nguồn chảy ra`;
     let ifHeightPx = 190;
     let ifSandbox = false;
     let ifUseWrongYt = false;
+
+    // Tab 5: Link -> Iframe (id / name + target) state
+    let targetPage = "thethao"; // thethao | nghethuat | congnghe
+    let iframeFrameName = "khung-chinh";
+    let targetMismatch = false;
+
+    const targetPages = {
+      thethao: {
+        file: "thethao.html",
+        label: "⚽ Thể thao (thethao.html)",
+        doc: `<body style="margin:0;padding:18px;font-family:sans-serif;background:linear-gradient(135deg,#ecfdf5,#d1fae5);color:#064e3b;">
+          <div style="display:inline-block;background:#059669;color:#fff;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;margin-bottom:8px;">📄 Đang hiển thị: thethao.html</div>
+          <h2 style="margin:0 0 8px;font-size:18px;">⚽ Bản Tin Thể Thao Học Đường</h2>
+          <p style="margin:0 0 8px;font-size:13.5px;">Giải bóng đá học sinh lớp 12 diễn ra sôi nổi với tinh thần fair-play tuyệt vời!</p>
+          <ul style="margin:0;padding-left:18px;font-size:13px;">
+            <li>Trận chung kết: 12A1 vs 12A2 — 15:30 Thứ Bảy</li>
+            <li>Giải cầu lông đôi nam nữ mở đăng ký tuần này</li>
+          </ul>
+        </body>`
+      },
+      nghethuat: {
+        file: "nghethuat.html",
+        label: "🎨 Nghệ thuật (nghethuat.html)",
+        doc: `<body style="margin:0;padding:18px;font-family:sans-serif;background:linear-gradient(135deg,#fdf2f8,#fce7f3);color:#831843;">
+          <div style="display:inline-block;background:#db2777;color:#fff;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;margin-bottom:8px;">📄 Đang hiển thị: nghethuat.html</div>
+          <h2 style="margin:0 0 8px;font-size:18px;">🎨 Góc Nghệ Thuật &amp; Âm Nhạc</h2>
+          <p style="margin:0 0 8px;font-size:13.5px;">Triển lãm tranh ký họa và đêm nhạc Acoustic chào mừng 26/3 sắp khai mạc!</p>
+          <ul style="margin:0;padding-left:18px;font-size:13px;">
+            <li>Câu lạc bộ Guitar biểu diễn lúc 19:00</li>
+            <li>Cuộc thi vẽ poster thiết kế sáng tạo</li>
+          </ul>
+        </body>`
+      },
+      congnghe: {
+        file: "congnghe.html",
+        label: "💻 Công nghệ (congnghe.html)",
+        doc: `<body style="margin:0;padding:18px;font-family:sans-serif;background:linear-gradient(135deg,#eef2ff,#e0f2fe);color:#1e1b4b;">
+          <div style="display:inline-block;background:#4f46e5;color:#fff;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;margin-bottom:8px;">📄 Đang hiển thị: congnghe.html</div>
+          <h2 style="margin:0 0 8px;font-size:18px;">💻 Câu Lạc Bộ Tin Học 12/26 Lab</h2>
+          <p style="margin:0 0 8px;font-size:13.5px;">Bạn vừa dùng liên kết <code>&lt;a target="khung-chinh"&gt;</code> để đổi mượt nội dung bên trong <code>&lt;iframe&gt;</code>!</p>
+          <p style="margin:0;font-size:13px;">👉 Thử bấm lại <strong>Thể thao</strong> hoặc <strong>Nghệ thuật</strong> ở thanh liên kết bên trên nhé!</p>
+        </body>`
+      }
+    };
 
     const audioTracks = {
       melody: {
@@ -1389,7 +1681,7 @@ Nghĩa mẹ   như nước trong nguồn chảy ra`;
             </div>
           </div>
         `;
-      } else {
+      } else if (tab === "iframe") {
         const srcMap = {
           web: "trang-thong-bao.html",
           map: "https://www.openstreetmap.org/export/embed.html",
@@ -1435,21 +1727,82 @@ Nghĩa mẹ   như nước trong nguồn chảy ra`;
             </div>
           </div>
         `;
+      } else {
+        // Tab 5: Link -> Iframe (target matches iframe name/id!)
+        const cleanName = (iframeFrameName || "khung-chinh").replace(/[^a-zA-Z0-9_-]/g, "") || "khung-chinh";
+        const usedTarget = targetMismatch ? cleanName + "_sai" : cleanName;
+        const activePg = targetPages[targetPage];
+        const codeLines = [
+          `<span class="code-line"><span class="tok-comment">&lt;!-- Thanh liên kết: target phải KHỚP với name/id của iframe --&gt;</span></span>`,
+          `<span class="code-line"><span class="tok-tag">&lt;p&gt;</span></span>`,
+          ...Object.entries(targetPages).map(([k, pg]) =>
+            `<span class="code-line ${k === targetPage ? "hl-line" : ""}">  <span class="tok-tag">&lt;a</span> <span class="tok-attr">href</span>=<span class="tok-val">"${pg.file}"</span> <span class="tok-attr">target</span>=<span class="tok-val">"${esc(usedTarget)}"</span><span class="tok-tag">&gt;</span>${esc(pg.label)}<span class="tok-tag">&lt;/a&gt;</span></span>`
+          ),
+          `<span class="code-line"><span class="tok-tag">&lt;/p&gt;</span></span>`,
+          `<span class="code-line"></span>`,
+          `<span class="code-line"><span class="tok-comment">&lt;!-- Khung nội tuyến nhận trang từ các liên kết trên --&gt;</span></span>`,
+          `<span class="code-line hl-line"><span class="tok-tag">&lt;iframe</span> <span class="tok-attr">id</span>=<span class="tok-val">"${esc(cleanName)}"</span> <span class="tok-attr">name</span>=<span class="tok-val">"${esc(cleanName)}"</span></span>`,
+          `<span class="code-line hl-line">        <span class="tok-attr">src</span>=<span class="tok-val">"${activePg.file}"</span> <span class="tok-attr">width</span>=<span class="tok-val">"100%"</span> <span class="tok-attr">height</span>=<span class="tok-val">"200"</span><span class="tok-tag">&gt;&lt;/iframe&gt;</span></span>`
+        ];
+
+        const mismatchDoc = `<body style="margin:0;padding:18px;font-family:sans-serif;background:#fef2f2;color:#991b1b;">
+          <h3 style="margin:0 0 6px;">⚠️ Không khớp tên khung!</h3>
+          <p style="margin:0;font-size:13.5px;">Liên kết đang gửi tới <code>target="${esc(usedTarget)}"</code> nhưng khung <code>&lt;iframe&gt;</code> lại tên là <code>name="${esc(cleanName)}"</code> → Trình duyệt sẽ <strong>mở sang Tab mới</strong> thay vì đổi nội dung trong khung này!</p>
+        </body>`;
+
+        bodyHtml = `
+          <div class="lab-controls" style="gap:10px;">
+            <label style="font-size:0.84rem;display:flex;align-items:center;gap:6px;">
+              Tên khung (<code>id</code> &amp; <code>name</code>):
+              <input id="l10-if-name" type="text" value="${esc(cleanName)}" style="padding:5px 9px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface);width:140px;font-family:var(--font-mono);" />
+            </label>
+            <button class="lab-chip ${targetMismatch ? "active" : ""}" id="l10-if-mismatch" type="button">
+              ${targetMismatch ? "💥 Đang gõ SAI target (Xem lỗi!)" : "✅ target khớp chính xác với name/id"}
+            </button>
+          </div>
+
+          <div class="callout ${targetMismatch ? "danger" : "tip"}" style="margin-top:0;">
+            ${targetMismatch
+              ? `❌ <strong>Lỗi không khớp:</strong> <code>target="${esc(usedTarget)}"</code> ≠ <code>name="${esc(cleanName)}"</code> → Bấm liên kết sẽ bị bật sang tab mới thay vì hiện trong khung!`
+              : `🔗 <strong>Đang bắt cặp chuẩn:</strong> <code>&lt;a target="${esc(cleanName)}"&gt;</code> ➔ <code>&lt;iframe id="${esc(cleanName)}" name="${esc(cleanName)}"&gt;</code>. Hãy bấm các liên kết bên khung phải để xem nội dung đổi trực tiếp!`}
+          </div>
+
+          <div class="lab-split">
+            <div class="lab-panel">
+              <div class="lab-panel-title">1. Mã HTML kết hợp &lt;a&gt; + &lt;iframe&gt;</div>
+              <div class="code-block" style="margin:0;"><pre style="white-space:pre-wrap;">${codeLines.join("\n")}</pre></div>
+            </div>
+            <div class="lab-panel">
+              <div class="lab-panel-title">2. Thử bấm chọn liên kết → Xem khung Iframe đổi trang!</div>
+              <div class="lab-preview-frame" style="padding:12px;">
+                <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #e2e8f0;">
+                  ${Object.entries(targetPages).map(([k, pg]) => `
+                    <a href="#${pg.file}" data-l10-tpage="${k}" style="padding:6px 11px;border-radius:8px;font-size:0.82rem;font-weight:700;text-decoration:none;${k === targetPage ? "background:#4f46e5;color:#fff;" : "background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;"}">
+                      ${esc(pg.label)}
+                    </a>
+                  `).join("")}
+                </div>
+                <iframe title="Khung hiển thị chuyên mục" style="width:100%;height:190px;border:2px solid ${targetMismatch ? "#ef4444" : "#4f46e5"};border-radius:10px;" srcdoc="${esc(targetMismatch ? mismatchDoc : activePg.doc)}"></iframe>
+              </div>
+            </div>
+          </div>
+        `;
       }
 
       container.innerHTML = `
         <div class="lab-header">
           <div class="lab-title-group">
-            <h2>🔬 Phòng Thí Nghiệm 10 (4-trong-1): Xưởng Đa Phương Tiện Trực Quan</h2>
-            <p>Trải nghiệm trực tiếp đủ cả 4 nhóm: <strong>Ảnh</strong> (tỷ lệ &amp; alt) • <strong>Video</strong> (phát thật + poster) • <strong>Âm thanh</strong> (3 bản nhạc WAV) • <strong>Iframe</strong> (Web/Map/YouTube/Sandbox)!</p>
+            <h2>🔬 Phòng Thí Nghiệm 10 (5-trong-1): Xưởng Đa Phương Tiện &amp; Iframe Động</h2>
+            <p>Thử trực tiếp đủ 5 tính năng: <strong>Ảnh</strong> • <strong>Video</strong> • <strong>Âm thanh</strong> • <strong>Iframe</strong> • <strong>Liên kết đổi trang trong Iframe</strong>!</p>
           </div>
         </div>
         <div class="lab-body">
           <div class="lab-controls">
-            <button class="lab-chip ${tab === "img" ? "active" : ""}" data-l10-tab="img">🖼️ 1. Hình ảnh (&lt;img&gt;)</button>
-            <button class="lab-chip ${tab === "video" ? "active" : ""}" data-l10-tab="video">🎬 2. Video (&lt;video&gt;)</button>
-            <button class="lab-chip ${tab === "audio" ? "active" : ""}" data-l10-tab="audio">🎵 3. Âm thanh (&lt;audio&gt;)</button>
-            <button class="lab-chip ${tab === "iframe" ? "active" : ""}" data-l10-tab="iframe">🪟 4. Khung nội tuyến (&lt;iframe&gt;)</button>
+            <button class="lab-chip ${tab === "img" ? "active" : ""}" data-l10-tab="img">🖼️ 1. Hình ảnh</button>
+            <button class="lab-chip ${tab === "video" ? "active" : ""}" data-l10-tab="video">🎬 2. Video</button>
+            <button class="lab-chip ${tab === "audio" ? "active" : ""}" data-l10-tab="audio">🎵 3. Âm thanh</button>
+            <button class="lab-chip ${tab === "iframe" ? "active" : ""}" data-l10-tab="iframe">🪟 4. Iframe cơ bản</button>
+            <button class="lab-chip ${tab === "link-iframe" ? "active" : ""}" data-l10-tab="link-iframe">🔗 5. Link đổi trang trong Iframe ⭐</button>
           </div>
           ${bodyHtml}
         </div>
@@ -1516,6 +1869,26 @@ Nghĩa mẹ   như nước trong nguồn chảy ra`;
       if (ifSb) ifSb.addEventListener("click", () => { ifSandbox = !ifSandbox; draw(); });
       const ifYt = container.querySelector("#l10-if-ytbad");
       if (ifYt) ifYt.addEventListener("click", () => { ifUseWrongYt = !ifUseWrongYt; draw(); });
+
+      // Bind Link -> Iframe (Tab 5) controls
+      const ifNameIn = container.querySelector("#l10-if-name");
+      if (ifNameIn) {
+        ifNameIn.addEventListener("input", e => {
+          iframeFrameName = e.target.value;
+          draw();
+          const rf = container.querySelector("#l10-if-name");
+          if (rf) { rf.focus(); rf.setSelectionRange(iframeFrameName.length, iframeFrameName.length); }
+        });
+      }
+      const ifMis = container.querySelector("#l10-if-mismatch");
+      if (ifMis) ifMis.addEventListener("click", () => { targetMismatch = !targetMismatch; draw(); });
+      container.querySelectorAll("[data-l10-tpage]").forEach(a => {
+        a.addEventListener("click", e => {
+          e.preventDefault();
+          targetPage = a.getAttribute("data-l10-tpage");
+          draw();
+        });
+      });
     }
     draw();
   }

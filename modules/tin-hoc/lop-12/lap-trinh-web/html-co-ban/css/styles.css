@@ -1092,7 +1092,7 @@ pre code {
 
 .lab-split {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 18px;
   align-items: start;
 }
@@ -1102,6 +1102,7 @@ pre code {
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   padding: 16px;
+  min-width: 0;
 }
 
 .lab-panel-title {
@@ -1120,6 +1121,26 @@ pre code {
   border-radius: 10px;
   padding: 16px;
   min-height: 150px;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.lab-preview-frame .callout {
+  background: #ecfdf5;
+  color: #064e3b;
+  border-left-color: #059669;
+  overflow-wrap: anywhere;
+}
+
+.lab-preview-frame .callout strong {
+  color: #064e3b;
+}
+
+.lab-preview-frame code {
+  background: #eef2ff;
+  color: #3730a3;
+  border-color: #c7d2fe;
+  word-break: break-all;
 }
 
 /* Lab Specifics: Anatomy Tokens */

@@ -386,10 +386,11 @@ window.HTML_ARENA = (function () {
         });
       }
 
+      const totalQuizCount = lessons.reduce((sum, l) => sum + (l.exercises?.quiz?.length || 0), 0);
       const scopes = [
         ["mixed10", "⚡ Đề chuẩn 10 câu (1 câu/bài)"],
         ["deep20", "🎯 Đề chuyên sâu 20 câu (2 câu/bài)"],
-        ["all40", "🔥 Toàn bộ 40 câu hỏi"],
+        ["all40", `🔥 Toàn bộ ${totalQuizCount} câu hỏi`],
         ["phase1", "Nền tảng (Bài 1–4)"],
         ["phase2", "Văn bản & Danh sách (Bài 5–7)"],
         ["phase3", "Bảng, Đường dẫn & Media (Bài 8–10)"]

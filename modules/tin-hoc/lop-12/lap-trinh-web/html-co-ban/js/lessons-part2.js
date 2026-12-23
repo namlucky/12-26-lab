@@ -434,8 +434,8 @@ window.HTML_LESSONS_PART2 = [
     objectives: [
       "Tư duy đúng bản chất HTML Table: luôn xây từng HÀNG <tr> trước, rồi mới xếp các Ô <th>/<td> vào trong hàng",
       "Phân biệt chuẩn xác <table>, <caption>, <thead>, <tbody>, <tfoot>, <tr>, <th>, <td>",
-      "Hiểu tường tận cơ chế gộp ngang colspan và gộp dọc rowspan",
-      "Áp dụng được 'Quy tắc Bảo toàn Số Ô' để viết bảng phức tạp (Thời khóa biểu, Bảng điểm) không bao giờ lệch cột"
+      "Áp dụng được 'Quy tắc Bảo toàn Số Ô' cho colspan và rowspan không bao giờ lệch cột",
+      "Định dạng bảng đẹp mắt với style (border [độ dày px] [kiểu viền] [màu viền], width, height) và phân biệt rõ cellpadding vs cellspacing"
     ],
     mentalModel: {
       badge: "🧠 BẢN CHẤT CỐT LÕI (BÍ QUYẾT KHÔNG BAO GIỜ NHẦM BẢNG)",
@@ -500,6 +500,44 @@ window.HTML_LESSONS_PART2 = [
           </div>
           <p>👇 Hãy bấm vào từng ô trong <strong>Phòng Thí Nghiệm Gộp Ô Trực Quan</strong> bên dưới — bạn sẽ thấy ngay ô "bóng ma" bị chiếm chỗ và dòng code tương ứng sáng lên!</p>
         `
+      },
+      {
+        heading: "3. Định dạng Bảng với style (border, width, height) & cellpadding, cellspacing",
+        html: `
+          <p>Mặc định bảng HTML chưa có đường viền rõ ràng và các ô dính sát nhau. Để bảng đẹp, thoáng và đúng tỷ lệ, bạn cần nắm vững <strong>2 nhóm công cụ</strong> sau:</p>
+          <h3>A. Thuộc tính <code>style</code> trong bảng (<code>border</code>, <code>width</code>, <code>height</code>)</h3>
+          <p>Cú pháp vàng để kẻ viền bằng <code>style</code> gồm đúng <strong>3 thành phần cách nhau bởi dấu cách</strong>:</p>
+          <div class="callout">
+            <strong>📐 Công thức kẻ viền chuẩn:</strong> <code>border: [độ dày theo px] [kiểu viền] [màu viền];</code><br>
+            • <strong>Độ dày:</strong> <code>1px</code>, <code>2px</code>, <code>3px</code>...<br>
+            • <strong>Kiểu viền:</strong> <code>solid</code> (nét liền), <code>dashed</code> (nét đứt), <code>dotted</code> (nét chấm), <code>double</code> (nét đôi).<br>
+            • <strong>Màu viền:</strong> <code>black</code>, <code>blue</code>, <code>#4f46e5</code>...<br>
+            👉 Mẹo: thêm <code>border-collapse: collapse;</code> ở thẻ <code>&lt;table&gt;</code> để gộp 2 nét viền song song thành <strong>1 nét viền đơn sắc nét</strong>!
+          </div>
+          <ul>
+            <li><strong><code>width</code> (Chiều rộng) &amp; <code>height</code> (Chiều cao):</strong> Đặt trong <code>style="width: 100%; height: 48px;"</code> cho toàn bộ <code>&lt;table&gt;</code> hoặc riêng từng hàng <code>&lt;tr&gt;</code> / từng ô <code>&lt;th&gt;</code>, <code>&lt;td&gt;</code> (dùng đơn vị <code>px</code> hoặc <code>%</code>).</li>
+          </ul>
+          <h3>B. Phân biệt bản chất <code>cellpadding</code> vs <code>cellspacing</code> (Không bao giờ nhầm!)</h3>
+          <div class="callout tip">
+            <strong>🖼️ Ẩn dụ Khung Tranh trên tường:</strong> Hãy tưởng tượng mỗi ô <code>&lt;td&gt;</code> là một <strong>khung tranh</strong>:<br>
+            • <strong><code>cellpadding</code> (Khoảng đệm BÊN TRONG ô):</strong> Là khoảng lề trống <em>từ đường viền khung vào tới chữ bên trong</em> → giúp chữ "có không gian thở", không dính sát mép viền! (Trong CSS hiện đại là <code>padding</code>).<br>
+            • <strong><code>cellspacing</code> (Khoảng cách GIỮA các ô):</strong> Là khe hở <em>nằm giữa 2 khung tranh cạnh nhau</em>! (Trong CSS hiện đại là <code>border-spacing</code>; lưu ý: nếu bật <code>border-collapse: collapse</code> thì khe hở giữa các ô sẽ gộp về 0).
+          </div>
+          <div class="code-block">
+            <div class="code-block-header"><span>Ví dụ kết hợp style (border, width, height) cùng cellpadding &amp; cellspacing</span></div>
+            <pre><span class="tok-tag">&lt;table</span> <span class="tok-attr">cellpadding</span>=<span class="tok-val">"12"</span> <span class="tok-attr">cellspacing</span>=<span class="tok-val">"6"</span> <span class="tok-attr">style</span>=<span class="tok-val">"width: 100%; border: 2px solid #4f46e5;"</span><span class="tok-tag">&gt;</span>
+  <span class="tok-tag">&lt;tr</span> <span class="tok-attr">style</span>=<span class="tok-val">"height: 46px;"</span><span class="tok-tag">&gt;</span>
+    <span class="tok-tag">&lt;th</span> <span class="tok-attr">style</span>=<span class="tok-val">"width: 40%; border: 1px dashed #0284c7;"</span><span class="tok-tag">&gt;</span>Môn học<span class="tok-tag">&lt;/th&gt;</span>
+    <span class="tok-tag">&lt;th</span> <span class="tok-attr">style</span>=<span class="tok-val">"width: 60%; border: 1px dashed #0284c7;"</span><span class="tok-tag">&gt;</span>Điểm trung bình<span class="tok-tag">&lt;/th&gt;</span>
+  <span class="tok-tag">&lt;/tr&gt;</span>
+  <span class="tok-tag">&lt;tr</span> <span class="tok-attr">style</span>=<span class="tok-val">"height: 42px;"</span><span class="tok-tag">&gt;</span>
+    <span class="tok-tag">&lt;td</span> <span class="tok-attr">style</span>=<span class="tok-val">"border: 1px solid #94a3b8;"</span><span class="tok-tag">&gt;</span>Tin học 12<span class="tok-tag">&lt;/td&gt;</span>
+    <span class="tok-tag">&lt;td</span> <span class="tok-attr">style</span>=<span class="tok-val">"border: 1px solid #94a3b8;"</span><span class="tok-tag">&gt;</span>9.5<span class="tok-tag">&lt;/td&gt;</span>
+  <span class="tok-tag">&lt;/tr&gt;</span>
+<span class="tok-tag">&lt;/table&gt;</span></pre>
+          </div>
+          <p>👇 Hãy thử kéo thanh trượt <strong><code>border</code>, <code>width</code>, <code>height</code>, <code>cellpadding</code>, <code>cellspacing</code></strong> ngay ở <strong>Tab 2 trong Phòng Thí Nghiệm 8</strong> bên dưới để nhìn thấy trực quan từng pixel thay đổi!</p>
+        `
       }
     ],
     labId: "lab-8",
@@ -554,6 +592,17 @@ window.HTML_LESSONS_PART2 = [
           ],
           answer: 1,
           explain: "<th> = Table Header (ô tiêu đề), <td> = Table Data (ô dữ liệu)."
+        },
+        {
+          q: "Phân biệt ĐÚNG giữa thuộc tính cellpadding và cellspacing trong thẻ <table> là gì?",
+          options: [
+            "cellpadding chỉnh khoảng cách GIỮA các ô, còn cellspacing chỉnh độ dày đường viền",
+            "cellpadding tạo khoảng đệm BÊN TRONG ô (từ viền ô tới chữ), còn cellspacing tạo khoảng cách GIỮA các ô cạnh nhau",
+            "Cả hai đều dùng để gộp ô giống colspan và rowspan",
+            "cellpadding dùng cho <th>, còn cellspacing dùng cho <td>"
+          ],
+          answer: 1,
+          explain: "Nhớ mẹo: padding = lớp đệm BÊN TRONG hộp (từ viền tới chữ); spacing = khoảng cách GIỮA các hộp với nhau! Còn viền bảng dùng style=\"border: 2px solid blue;\"."
         }
       ],
       fillBlank: {
@@ -699,8 +748,8 @@ window.HTML_LESSONS_PART2 = [
     objectives: [
       "Sử dụng chuẩn thẻ <a> với các thuộc tính href, target=\"_blank\", rel=\"noopener\", title",
       "Phân biệt rành mạch Đường dẫn Tuyệt đối (Absolute URL) và Đường dẫn Tương đối (Relative Path)",
-      "Tạo được liên kết đến trang web khác, gửi email (mailto:), gọi điện (tel:), và nhảy đến vị trí trong cùng trang (#id)",
-      "Thành thạo MỌI trường hợp đường dẫn tương đối: cùng thư mục, dưới 1 cấp, dưới 2+ cấp, lên 1 cấp (../) và lên nhiều cấp (../../)"
+      "Thành thạo MỌI trường hợp đường dẫn tương đối: cùng thư mục, dưới 1 cấp, dưới 2+ cấp, lên 1 cấp (../) và lên nhiều cấp (../../)",
+      "Biết cách lồng hình ảnh (<img>) vào bên trong thẻ liên kết (<a>) để tạo ảnh bấm chuyển trang"
     ],
     mentalModel: {
       badge: "🧠 BẢN CHẤT CỐT LÕI",
@@ -798,6 +847,31 @@ window.HTML_LESSONS_PART2 = [
           </div>
           <p>👇 Trải nghiệm ngay <strong>Bản Đồ Đường Dẫn Tương Tác</strong> bên dưới — bấm chọn tệp xuất phát và tệp đích để xem từng bước đi lên/xuống thư mục!</p>
         `
+      },
+      {
+        heading: "4. Lồng hình ảnh (<img>) vào thẻ liên kết (<a>) — Biến Ảnh thành Nút bấm!",
+        html: `
+          <p>Bạn có để ý trên mọi trang web (YouTube, Shopee, 12/26 Lab...), bấm vào <strong>Logo</strong> là quay về trang chủ, bấm vào <strong>ảnh sản phẩm</strong> là mở trang chi tiết không? Bí quyết cực kỳ đơn giản — áp dụng đúng quy tắc <strong>lồng phần tử</strong> ở Bài 2: <strong>đặt thẻ <code>&lt;img&gt;</code> nằm trọn bên trong cặp thẻ <code>&lt;a&gt;...&lt;/a&gt;</code></strong> thay cho phần chữ!</p>
+          <div class="code-block">
+            <div class="code-block-header"><span>Cấu trúc chuẩn lồng &lt;img&gt; bên trong &lt;a&gt;</span></div>
+            <pre><span class="tok-comment">&lt;!-- 1. Logo bấm vào quay về trang chủ (đường dẫn tương đối) --&gt;</span>
+<span class="tok-tag">&lt;a</span> <span class="tok-attr">href</span>=<span class="tok-val">"index.html"</span> <span class="tok-attr">title</span>=<span class="tok-val">"Quay về Trang chủ 12/26 Lab"</span><span class="tok-tag">&gt;</span>
+  <span class="tok-tag">&lt;img</span> <span class="tok-attr">src</span>=<span class="tok-val">"images/logo.png"</span> <span class="tok-attr">alt</span>=<span class="tok-val">"Về trang chủ 12/26 Lab"</span> <span class="tok-attr">width</span>=<span class="tok-val">"120"</span><span class="tok-tag">&gt;</span>
+<span class="tok-tag">&lt;/a&gt;</span>
+
+<span class="tok-comment">&lt;!-- 2. Ảnh banner mở trang web ngoài ở tab mới --&gt;</span>
+<span class="tok-tag">&lt;a</span> <span class="tok-attr">href</span>=<span class="tok-val">"https://vi.wikipedia.org"</span> <span class="tok-attr">target</span>=<span class="tok-val">"_blank"</span> <span class="tok-attr">rel</span>=<span class="tok-val">"noopener"</span><span class="tok-tag">&gt;</span>
+  <span class="tok-tag">&lt;img</span> <span class="tok-attr">src</span>=<span class="tok-val">"images/wiki-banner.jpg"</span> <span class="tok-attr">alt</span>=<span class="tok-val">"Mở bách khoa toàn thư Wikipedia"</span> <span class="tok-attr">width</span>=<span class="tok-val">"240"</span><span class="tok-tag">&gt;</span>
+<span class="tok-tag">&lt;/a&gt;</span></pre>
+          </div>
+          <div class="callout tip">
+            <strong>💡 3 Điểm bản chất cần nhớ khi lồng <code>&lt;img&gt;</code> trong <code>&lt;a&gt;</code>:</strong><br>
+            1. Thẻ <code>&lt;a&gt;</code> bọc ngoài giữ <code>href</code> (trang đích khi bấm); thẻ <code>&lt;img&gt;</code> nằm trong giữ <code>src</code> (đường dẫn tệp ảnh). <strong>Không bao giờ viết lẫn lộn!</strong><br>
+            2. Thuộc tính <code>alt</code> của ảnh lúc này nên mô tả <strong>hành động/đích đến</strong> (ví dụ <code>alt="Về trang chủ"</code>) để người khiếm thị biết bấm vào ảnh sẽ đi đâu.<br>
+            3. Nhớ đóng đầy đủ thẻ <code>&lt;/a&gt;</code> ngay sau <code>&lt;img&gt;</code> — nếu quên, toàn bộ văn bản phía dưới trang sẽ biến thành liên kết hết!
+          </div>
+          <p>👇 Chuyển sang <strong>Tab 2 trong Phòng Thí Nghiệm 9</strong> bên dưới để tự tay dựng và bấm thử các mẫu ảnh lồng trong liên kết!</p>
+        `
       }
     ],
     labId: "lab-9",
@@ -852,6 +926,17 @@ window.HTML_LESSONS_PART2 = [
           ],
           answer: 1,
           explain: "Để nhảy đến một phần tử có `id='lien-he'` trong cùng trang, ta dùng dấu thăng `#` trước tên id: `href='#lien-he'`."
+        },
+        {
+          q: "Đoạn mã nào lồng hình ảnh <img> vào thẻ liên kết <a> ĐÚNG chuẩn để khi bấm vào logo sẽ quay về index.html?",
+          options: [
+            "<img src='logo.png' href='index.html'>",
+            "<a href='index.html'><img src='logo.png' alt='Về trang chủ'></a>",
+            "<a src='logo.png'><img href='index.html'></a>",
+            "<img src='logo.png'><a href='index.html'></a></img>"
+          ],
+          answer: 1,
+          explain: "Thẻ <a> bọc bên ngoài mang href='index.html'; thẻ rỗng <img> nằm bên trong mang src='logo.png' và alt mô tả đích đến, cuối cùng đóng </a>."
         }
       ],
       fillBlank: {
@@ -940,7 +1025,7 @@ window.HTML_LESSONS_PART2 = [
       "Hiểu bản chất cơ chế nhúng tài nguyên ngoài qua thuộc tính src (phân biệt rạch ròi src vs href)",
       "Chèn hình ảnh chuẩn bằng <img> (src, alt, width/height giữ đúng tỷ lệ, loading='lazy') kết hợp <figure>/<figcaption>",
       "Làm chủ trình phát <video> và <audio> với <source>, controls, poster, muted, loop, autoplay đúng quy tắc trình duyệt",
-      "Sử dụng <iframe> để nhúng trang web con, Google Maps, Video YouTube (Embed URL) và biết bảo mật bằng sandbox"
+      "Sử dụng <iframe> để nhúng trang web, YouTube Embed, và kết hợp id/name của <iframe> với target của thẻ <a> để đổi trang ngay trong khung!"
     ],
     mentalModel: {
       badge: "🧠 BẢN CHẤT CỐT LÕI (KHÔNG BAO GIỜ NHẦM)",
@@ -1090,7 +1175,41 @@ window.HTML_LESSONS_PART2 = [
             <strong>⚠️ Tại sao nhiều người nhúng <code>https://www.youtube.com/watch?v=...</code> hoặc <code>https://google.com</code> vào <code>&lt;iframe&gt;</code> bị báo lỗi "Từ chối kết nối"?</strong><br>
             Vì lý do bảo mật (chống tấn công Clickjacking), hầu hết trang web lớn chặn nhúng đường dẫn thường! Để nhúng YouTube hay Google Maps, bạn bấm nút <strong>Chia sẻ (Share) → Nhúng (Embed)</strong> để lấy đúng đường dẫn <code>/embed/...</code> được họ cho phép!
           </div>
-          <p>👇 Khám phá ngay <strong>Xưởng Đa Phương Tiện 4-trong-1</strong> bên dưới: thử kéo kích thước làm méo ảnh, phát <strong>Video HTML5 thật</strong>, nghe <strong>3 bản nhạc Audio</strong> và tùy chỉnh <strong>khung Iframe</strong> trực tiếp!</p>
+          <p>👇 Khám phá ngay <strong>Xưởng Đa Phương Tiện 5-trong-1</strong> bên dưới: thử kéo kích thước làm méo ảnh, phát <strong>Video HTML5 thật</strong>, nghe <strong>3 bản nhạc Audio</strong>, tùy chỉnh <strong>khung Iframe</strong> và <strong>bấm liên kết đổi trang <code>thethao.html</code> / <code>nghethuat.html</code> ngay trong Iframe</strong>!</p>
+        `
+      },
+      {
+        heading: "5. Kết hợp id / name của <iframe> với thẻ liên kết (<a>) — Chuyển trang ngay trong khung!",
+        html: `
+          <p>Một kỹ thuật cực kỳ hữu ích (và rất hay gặp trong bài kiểm tra Tin học 12): bạn có 1 thanh menu gồm nhiều liên kết (ví dụ <code>thethao.html</code> và <code>nghethuat.html</code>) và <strong>1 khung <code>&lt;iframe&gt;</code> duy nhất ở bên dưới</strong>. Khi bấm từng liên kết, nội dung bên trong <code>&lt;iframe&gt;</code> lập tức đổi theo mà không cần tải lại cả trang!</p>
+          <div class="callout tip">
+            <strong>🎯 Bản chất cơ chế "Bắt cặp Tên Khung" (Cực kỳ quan trọng!):</strong><br>
+            1. Đặt tên định danh cho khung bằng cặp thuộc tính <strong><code>id="khung-chinh" name="khung-chinh"</code></strong> trên thẻ <code>&lt;iframe&gt;</code>.<br>
+            2. Trên các thẻ <code>&lt;a&gt;</code>, thêm thuộc tính <strong><code>target="khung-chinh"</code></strong> khớp <em>chính xác từng ký tự</em> với tên khung!<br>
+            👉 <em>Lưu ý chuẩn W3C:</em> Thuộc tính <code>target</code> của <code>&lt;a&gt;</code> tìm khung đích thông qua <strong><code>name</code></strong>; còn <strong><code>id</code></strong> giúp định danh duy nhất cho khung để tạo neo <code>#khung-chinh</code>, trang trí CSS hoặc thao tác bằng JavaScript. Vì vậy cách viết chuẩn chuyên nghiệp nhất là <strong>đặt trùng nhau cả <code>id</code> và <code>name</code></strong>!
+          </div>
+          <div class="code-block">
+            <div class="code-block-header"><span>Ví dụ: Chuyển đổi giữa thethao.html và nghethuat.html trong cùng 1 &lt;iframe&gt;</span></div>
+            <pre><span class="tok-comment">&lt;!-- Thanh liên kết điều khiển: target trùng khớp với name/id của iframe --&gt;</span>
+<span class="tok-tag">&lt;p&gt;</span>
+  <span class="tok-tag">&lt;a</span> <span class="tok-attr">href</span>=<span class="tok-val">"thethao.html"</span> <span class="tok-attr">target</span>=<span class="tok-val">"khung-chinh"</span><span class="tok-tag">&gt;</span>⚽ Chuyên mục Thể thao<span class="tok-tag">&lt;/a&gt;</span> |
+  <span class="tok-tag">&lt;a</span> <span class="tok-attr">href</span>=<span class="tok-val">"nghethuat.html"</span> <span class="tok-attr">target</span>=<span class="tok-val">"khung-chinh"</span><span class="tok-tag">&gt;</span>🎨 Chuyên mục Nghệ thuật<span class="tok-tag">&lt;/a&gt;</span>
+<span class="tok-tag">&lt;/p&gt;</span>
+
+<span class="tok-comment">&lt;!-- Khung nội tuyến hiển thị nội dung tùy theo liên kết được bấm --&gt;</span>
+<span class="tok-tag">&lt;iframe</span>
+  <span class="tok-attr">id</span>=<span class="tok-val">"khung-chinh"</span>
+  <span class="tok-attr">name</span>=<span class="tok-val">"khung-chinh"</span>
+  <span class="tok-attr">src</span>=<span class="tok-val">"thethao.html"</span>
+  <span class="tok-attr">width</span>=<span class="tok-val">"100%"</span>
+  <span class="tok-attr">height</span>=<span class="tok-val">"260"</span>
+  <span class="tok-attr">title</span>=<span class="tok-val">"Khung hiển thị chuyên mục"</span><span class="tok-tag">&gt;</span>
+<span class="tok-tag">&lt;/iframe&gt;</span></pre>
+          </div>
+          <div class="callout warn">
+            <strong>⚠️ Chuyện gì xảy ra nếu gõ sai <code>target</code> (ví dụ khung tên <code>khung-chinh</code> nhưng thẻ <code>&lt;a&gt;</code> lại ghi <code>target="khung_chinh"</code>)?</strong><br>
+            Trình duyệt không tìm thấy khung nào tên đó nên sẽ <strong>tự động mở trang sang một Tab mới</strong> thay vì hiển thị bên trong <code>&lt;iframe&gt;</code>!
+          </div>
         `
       }
     ],
@@ -1146,6 +1265,17 @@ window.HTML_LESSONS_PART2 = [
           ],
           answer: 1,
           explain: "Các trang lớn chặn X-Frame-Options trên đường dẫn thường. Phải dùng đúng URL /embed/ do YouTube hoặc Google Maps cung cấp."
+        },
+        {
+          q: "Để khi bấm vào liên kết <a href='thethao.html' ...>, trang thethao.html hiển thị NGAY BÊN TRONG khung <iframe id='khung1' name='khung1'></iframe>, thẻ <a> cần thêm thuộc tính nào?",
+          options: [
+            "id='khung1'",
+            "target='khung1'",
+            "iframe='khung1'",
+            "src='khung1'"
+          ],
+          answer: 1,
+          explain: "Thuộc tính target='khung1' trên thẻ <a> sẽ hướng trang thethao.html mở trực tiếp vào bên trong khung <iframe> có name/id='khung1' (nếu ghi sai tên sẽ bị mở sang tab mới)."
         }
       ],
       fillBlank: {
