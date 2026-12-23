@@ -679,6 +679,7 @@ Nghĩa mẹ   như nước trong nguồn chảy ra`;
 
     let activePresetKey = "rowspan";
     let selectedCellId = "c4";
+    let autoTrackMobile = true;
 
     // Compute seat occupancy matrix for the "Ghost Seat Map"
     function buildSeatMap(preset) {
@@ -711,9 +712,32 @@ Nghĩa mẹ   như nước trong nguồn chảy ra`;
       return grid;
     }
 
-    function draw() {
+    function findSelectedCell(preset) {
+      for (let r = 0; r < preset.rows.length; r++) {
+        for (const cell of preset.rows[r].cells) {
+          if (cell.id === selectedCellId) return { cell, rowNum: r + 1 };
+        }
+      }
+      return { cell: preset.rows[0].cells[0], rowNum: 1 };
+    }
+
+    function scrollAndPulse(el) {
+      if (!el) return;
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+      el.classList.remove("track-pulse");
+      void el.offsetWidth;
+      el.classList.add("track-pulse");
+    }
+
+    function draw(trackDirection) {
       const preset = presets[activePresetKey];
       const seatMap = buildSeatMap(preset);
+      const selInfo = findSelectedCell(preset);
+      const selAttrs = [
+        selInfo.cell.colspan ? ` colspan="${selInfo.cell.colspan}"` : "",
+        selInfo.cell.rowspan ? ` rowspan="${selInfo.cell.rowspan}"` : ""
+      ].join("");
+      const selCodeStr = `<${selInfo.cell.tag}${selAttrs}>${selInfo.cell.text}</${selInfo.cell.tag}>`;
 
       // Build clickable HTML table
       const tableHtml = `
@@ -778,19 +802,32 @@ Nghĩa mẹ   như nước trong nguồn chảy ra`;
             ${Object.entries(presets).map(([k, p]) => `
               <button class="lab-chip ${activePresetKey === k ? "active" : ""}" data-l8-preset="${k}">${p.label}</button>
             `).join("")}
+            <button class="lab-chip mobile-track-chip ${autoTrackMobile ? "active" : ""}" id="l8-track-toggle" type="button">
+              📍 Tự cuộn tới dòng code: ${autoTrackMobile ? "BẬT" : "Tắt"}
+            </button>
           </div>
           <div class="callout tip" style="margin-top:0;">${preset.desc}</div>
           <div class="lab-split">
-            <div class="lab-panel">
+            <div class="lab-panel" id="l8-table-panel">
               <div class="lab-panel-title">1. Bảng hiển thị trực quan (Bấm vào từng ô!)</div>
               ${tableHtml}
+              <div class="cell-quick-code">
+                <div class="cell-quick-code-meta">🎯 Mã của ô đang chọn (Hàng ${selInfo.rowNum}):</div>
+                <div class="cell-quick-code-row">
+                  <code>${esc(selCodeStr)}</code>
+                  <button id="l8-jump-code" class="btn btn-primary btn-sm" type="button">↓ Xem dòng code</button>
+                </div>
+              </div>
               <div style="margin-top:16px;">
                 <div class="lab-panel-title">2. Bản đồ "Quy tắc Bảo toàn 3 chỗ ngồi" mỗi hàng</div>
                 <div class="ghost-row-map">${ghostHtml}</div>
               </div>
             </div>
-            <div class="lab-panel">
-              <div class="lab-panel-title">3. Mã HTML tương ứng (Đồng bộ khi bấm ô)</div>
+            <div class="lab-panel" id="l8-code-panel">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+                <div class="lab-panel-title" style="margin:0;">3. Mã HTML tương ứng (Bấm dòng để lên lại ô!)</div>
+                <button id="l8-jump-table" class="btn btn-ghost btn-sm mobile-track-chip" type="button">↑ Về bảng</button>
+              </div>
               <div class="code-block" style="margin:0;">
                 <pre style="white-space:pre-wrap;">${codeLines.join("\n")}</pre>
               </div>
@@ -807,12 +844,50 @@ Nghĩa mẹ   như nước trong nguồn chảy ra`;
           draw();
         });
       });
-      container.querySelectorAll("[data-cell-id], [data-code-cell]").forEach(el => {
-        el.addEventListener("click", () => {
-          selectedCellId = el.getAttribute("data-cell-id") || el.getAttribute("data-code-cell");
+
+      const trackToggle = container.querySelector("#l8-track-toggle");
+      if (trackToggle) {
+        trackToggle.addEventListener("click", () => {
+          autoTrackMobile = !autoTrackMobile;
           draw();
         });
+      }
+
+      const jumpCodeBtn = container.querySelector("#l8-jump-code");
+      if (jumpCodeBtn) {
+        jumpCodeBtn.addEventListener("click", () => {
+          scrollAndPulse(container.querySelector(`[data-code-cell="${selectedCellId}"]`));
+        });
+      }
+
+      const jumpTableBtn = container.querySelector("#l8-jump-table");
+      if (jumpTableBtn) {
+        jumpTableBtn.addEventListener("click", () => {
+          scrollAndPulse(container.querySelector(`[data-cell-id="${selectedCellId}"]`));
+        });
+      }
+
+      container.querySelectorAll("[data-cell-id]").forEach(el => {
+        el.addEventListener("click", () => {
+          selectedCellId = el.getAttribute("data-cell-id");
+          const shouldTrack = autoTrackMobile && window.innerWidth <= 960;
+          draw(shouldTrack ? "to-code" : null);
+        });
       });
+
+      container.querySelectorAll("[data-code-cell]").forEach(el => {
+        el.addEventListener("click", () => {
+          selectedCellId = el.getAttribute("data-code-cell");
+          const shouldTrack = autoTrackMobile && window.innerWidth <= 960;
+          draw(shouldTrack ? "to-table" : null);
+        });
+      });
+
+      if (trackDirection === "to-code") {
+        requestAnimationFrame(() => scrollAndPulse(container.querySelector(`[data-code-cell="${selectedCellId}"]`)));
+      } else if (trackDirection === "to-table") {
+        requestAnimationFrame(() => scrollAndPulse(container.querySelector(`[data-cell-id="${selectedCellId}"]`)));
+      }
     }
     draw();
   }
@@ -919,7 +994,7 @@ Nghĩa mẹ   như nước trong nguồn chảy ra`;
                 ${renderTreeNode("tai-nguyen/hinh-anh/logo.png", 3)}
               </div>
             </div>
-            <div class="lab-panel">
+            <div class="lab-panel" id="l9-result-panel">
               <div class="lab-panel-title">Kết quả Đường dẫn &amp; Giải thích từng bước</div>
               <div class="path-result-box">
                 <div style="font-size:0.74rem;color:#94a3b8;margin-bottom:4px;">Mã HTML chuẩn viết bên trong ${esc(fromPath)}:</div>
@@ -967,6 +1042,17 @@ Nghĩa mẹ   như nước trong nguồn chảy ra`;
         node.addEventListener("click", () => {
           toPath = node.getAttribute("data-tree-pick");
           draw();
+          if (window.innerWidth <= 960) {
+            requestAnimationFrame(() => {
+              const resPanel = container.querySelector("#l9-result-panel");
+              if (resPanel) {
+                resPanel.scrollIntoView({ behavior: "smooth", block: "center" });
+                resPanel.classList.remove("track-pulse");
+                void resPanel.offsetWidth;
+                resPanel.classList.add("track-pulse");
+              }
+            });
+          }
         });
       });
     }
