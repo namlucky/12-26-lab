@@ -79,8 +79,9 @@ window.DANANG_2027_ENGINE = (function () {
     let netClearLanternsCallback = null;
     let lastNetEmit = 0;
 
-    // Input state
+    // Input state (keyboard + 360-degree mobile analog joystick)
     const keys = { up: false, down: false, left: false, right: false };
+    const joy = { x: 0, y: 0 };
 
     // Interactive Zones (x in WORLD coords, yRatio inside walkable area)
     const ZONES = [
@@ -1237,22 +1238,23 @@ window.DANANG_2027_ENGINE = (function () {
         }
       }
 
-      // Player Movement (Keyboard / D-Pad OR Tap-to-Walk)
+      // Player Movement (Keyboard / 360° Joystick OR Tap-to-Walk)
       const speed = 215;
-      let dx = 0, dy = 0;
+      let dx = joy.x, dy = joy.y;
       if (keys.left) dx -= 1;
       if (keys.right) dx += 1;
       if (keys.up) dy -= 1;
       if (keys.down) dy += 1;
 
-      if (dx !== 0 || dy !== 0) {
+      const inputLen = Math.hypot(dx, dy);
+      if (inputLen > 0.08) {
         player.targetPos = null;
         player.pendingZone = null;
-        const len = Math.hypot(dx, dy);
-        player.x += (dx / len) * speed * dt;
-        player.y += (dy / len) * speed * dt;
-        if (dx !== 0) player.dir = dx > 0 ? 1 : -1;
-        player.walkPhase += dt * 13;
+        const mag = Math.min(1, inputLen);
+        player.x += (dx / inputLen) * speed * mag * dt;
+        player.y += (dy / inputLen) * speed * mag * dt;
+        if (Math.abs(dx) > 0.08) player.dir = dx > 0 ? 1 : -1;
+        player.walkPhase += dt * (7 + 7 * mag);
       } else if (player.targetPos) {
         const tx = player.targetPos.x - player.x;
         const ty = player.targetPos.y - player.y;
@@ -1623,6 +1625,10 @@ window.DANANG_2027_ENGINE = (function () {
       },
       setKey(dir, pressed) {
         if (keys[dir] !== undefined) keys[dir] = !!pressed;
+      },
+      setJoystick(vx, vy) {
+        joy.x = Math.max(-1, Math.min(1, Number(vx) || 0));
+        joy.y = Math.max(-1, Math.min(1, Number(vy) || 0));
       },
       walkToZone(zoneId, autoOpen = true) {
         const z = ZONES.find(item => item.id === zoneId);

@@ -687,16 +687,58 @@
   });
   document.getElementById("btn-quick-chat").addEventListener("click", () => openBoothModal("chat"));
 
-  // Bind Mobile D-Pad (touch + pointer safe)
-  document.querySelectorAll("[data-dir]").forEach(btn => {
-    const dir = btn.getAttribute("data-dir");
-    const press = (e) => { e.preventDefault(); btn.classList.add("pressed"); world.setKey(dir, true); };
-    const release = (e) => { e.preventDefault(); btn.classList.remove("pressed"); world.setKey(dir, false); };
-    btn.addEventListener("pointerdown", press);
-    btn.addEventListener("pointerup", release);
-    btn.addEventListener("pointerleave", release);
-    btn.addEventListener("pointercancel", release);
-  });
+  // Bind Mobile 360° Virtual Analog Joystick (Multi-touch Pointer Capture!)
+  const joyEl = document.getElementById("mobile-joystick");
+  const joyKnob = document.getElementById("joystick-knob");
+  if (joyEl && joyKnob) {
+    let joyPointerId = null;
+    const maxRadius = 36;
+
+    function updateJoyFromPointer(clientX, clientY) {
+      const rect = joyEl.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      let dx = clientX - cx;
+      let dy = clientY - cy;
+      const dist = Math.hypot(dx, dy);
+      if (dist > maxRadius) {
+        dx = (dx / dist) * maxRadius;
+        dy = (dy / dist) * maxRadius;
+      }
+      joyKnob.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+      world.setJoystick(dx / maxRadius, dy / maxRadius);
+    }
+
+    function resetJoy() {
+      joyPointerId = null;
+      joyEl.classList.remove("dragging");
+      joyKnob.style.transform = "translate3d(0, 0, 0)";
+      world.setJoystick(0, 0);
+    }
+
+    joyEl.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      joyPointerId = e.pointerId;
+      joyEl.classList.add("dragging");
+      try { joyEl.setPointerCapture(e.pointerId); } catch {}
+      updateJoyFromPointer(e.clientX, e.clientY);
+    });
+
+    joyEl.addEventListener("pointermove", (e) => {
+      if (e.pointerId !== joyPointerId) return;
+      e.preventDefault();
+      updateJoyFromPointer(e.clientX, e.clientY);
+    });
+
+    joyEl.addEventListener("pointerup", (e) => {
+      if (e.pointerId !== joyPointerId) return;
+      resetJoy();
+    });
+    joyEl.addEventListener("pointercancel", (e) => {
+      if (e.pointerId !== joyPointerId) return;
+      resetJoy();
+    });
+  }
 
   // -------------------------------------------------------
   // Booth Modals (Lanterns, Interactive Lì Xì Picker, Custom Mailbox, Stage, Chat)

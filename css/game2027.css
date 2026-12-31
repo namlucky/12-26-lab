@@ -271,39 +271,49 @@ html, body {
   border-color: rgba(254, 240, 138, 0.6);
 }
 
-/* Mobile Virtual D-Pad */
-.mobile-dpad {
+/* Mobile 360° Virtual Analog Joystick */
+.mobile-joystick {
   display: none;
   pointer-events: auto;
   position: relative;
-  width: 126px;
-  height: 126px;
-}
-
-.dpad-btn {
-  position: absolute;
-  width: 40px;
-  height: 40px;
-  border-radius: 11px;
-  border: 1.5px solid rgba(255, 255, 255, 0.22);
-  background: rgba(15, 18, 40, 0.75);
-  color: #fff;
-  font-size: 1rem;
-  display: grid;
-  place-items: center;
+  width: 118px;
+  height: 118px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(30, 36, 72, 0.55), rgba(11, 13, 30, 0.82));
+  border: 2px solid rgba(251, 191, 36, 0.42);
   backdrop-filter: blur(8px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 0 18px rgba(251, 191, 36, 0.12);
   touch-action: none;
 }
 
-.dpad-btn:active, .dpad-btn.pressed {
-  background: var(--gold);
-  color: #0f172a;
+.joystick-ring {
+  position: absolute;
+  inset: 14px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(255, 255, 255, 0.18);
+  pointer-events: none;
 }
 
-.dpad-up { top: 0; left: 43px; }
-.dpad-down { bottom: 0; left: 43px; }
-.dpad-left { top: 43px; left: 0; }
-.dpad-right { top: 43px; right: 0; }
+.joystick-knob {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 48px;
+  height: 48px;
+  margin-top: -24px;
+  margin-left: -24px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fef08a, #f59e0b 65%, #ea580c);
+  border: 2.5px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 4px 16px rgba(245, 158, 11, 0.55);
+  pointer-events: none;
+  transition: transform 0.08s ease-out;
+}
+
+.mobile-joystick.dragging .joystick-knob {
+  transition: none;
+  box-shadow: 0 0 22px rgba(253, 224, 71, 0.9);
+}
 
 /* Dramatic 10-Second Finale Overlay */
 .finale-overlay {
@@ -1472,7 +1482,7 @@ html, body {
 @media (max-width: 820px) {
   .mg-tabs { grid-template-columns: repeat(2, 1fr); }
   .hud-hints { display: none; }
-  .mobile-dpad { display: block; }
+  .mobile-joystick { display: block; }
   .hud-pill span.hide-sm { display: none; }
   .hud-cd-time { font-size: 0.92rem; }
   .hud-quick-bar { top: calc(54px + env(safe-area-inset-top, 0px)); }

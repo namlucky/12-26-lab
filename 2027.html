@@ -18,7 +18,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="css/game2027.css?v=9" />
+  <link rel="stylesheet" href="css/game2027.css?v=23" />
 </head>
 
 <body>
@@ -73,12 +73,10 @@
 
   <!-- Bottom HUD: Mobile D-Pad / PC Hints + Quick Actions -->
   <div class="hud-bottom">
-    <!-- Mobile Virtual D-Pad -->
-    <div class="mobile-dpad" aria-label="Điều khiển di chuyển">
-      <button class="dpad-btn dpad-up" data-dir="up" type="button" aria-label="Lên">▲</button>
-      <button class="dpad-btn dpad-down" data-dir="down" type="button" aria-label="Xuống">▼</button>
-      <button class="dpad-btn dpad-left" data-dir="left" type="button" aria-label="Trái">◀</button>
-      <button class="dpad-btn dpad-right" data-dir="right" type="button" aria-label="Phải">▶</button>
+    <!-- Mobile 360° Virtual Analog Joystick -->
+    <div id="mobile-joystick" class="mobile-joystick" aria-label="Cần điều khiển 360 độ">
+      <div class="joystick-ring"></div>
+      <div id="joystick-knob" class="joystick-knob"></div>
     </div>
 
     <!-- Desktop Controls Hint -->
@@ -147,13 +145,13 @@
   <div id="game-toast" class="game-toast hidden" role="status"></div>
 
   <script src="js/audio2027.js?v=14"></script>
-  <script src="js/game2027.js?v=20"></script>
-  <script src="js/minigames2027.js?v=20"></script>
-  <script src="js/ui2027.js?v=21"></script>
+  <script src="js/game2027.js?v=23"></script>
+  <script src="js/minigames2027.js?v=23"></script>
+  <script src="js/ui2027.js?v=23"></script>
   <!-- Firebase Realtime Multiplayer (SDK v10 Compat — Static GitHub Pages Ready) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-  <script src="js/multiplayer2027.js?v=22"></script>
+  <script src="js/multiplayer2027.js?v=23"></script>
 </body>
 
 </html>
