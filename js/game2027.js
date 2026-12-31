@@ -243,34 +243,80 @@ window.DANANG_2027_ENGINE = (function () {
       if (netClearLanternsCallback) netClearLanternsCallback();
     }
 
+    // Deterministic hash so lanterns loaded from Firebase spread gracefully across the entire sky!
+    function hashStr(s) {
+      let h = 2166136261;
+      const str = String(s || "");
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0) / 4294967295;
+    }
+
+    // Pick a sky spot farthest from existing lanterns so new lanterns never clump!
+    function pickOpenSkyTarget(seedStr) {
+      const minY = Math.min(skyBottom - 70, 96);
+      const maxY = Math.max(minY + 26, skyBottom - 52);
+      let best = { x: 140 + hashStr(seedStr) * (WORLD_W - 280), y: minY + hashStr(seedStr + "_y") * (maxY - minY) };
+      let bestMinDist = -1;
+      for (let attempt = 0; attempt < 14; attempt++) {
+        const cx = 120 + Math.random() * (WORLD_W - 240);
+        const cy = minY + Math.random() * (maxY - minY);
+        let minD = 9999;
+        for (const other of lanterns) {
+          const d = Math.hypot(cx - (other.targetX ?? other.x), cy - (other.targetY ?? other.y));
+          if (d < minD) minD = d;
+        }
+        if (minD > bestMinDist) {
+          bestMinDist = minD;
+          best = { x: cx, y: cy };
+        }
+      }
+      return best;
+    }
+
     function releaseLantern(author, wish, color = "#fb923c", opts = {}) {
       const isMine = opts.isMine !== false;
       const id = opts.id || `ln_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
       if (lanterns.some(l => l.id === id)) return null;
 
-      // Spawn directly above the player's exact screen X so you immediately watch YOUR lantern rise!
-      const spawnX = typeof opts.x === "number"
+      const openSpot = pickOpenSkyTarget(id);
+      // Freshly released lantern rises from the player's hands, then drifts naturally across the sky!
+      const launchX = typeof opts.x === "number"
         ? opts.x
         : (player.x - camX) + camX * 0.85;
+      const minY = Math.min(skyBottom - 70, 96);
+      const maxY = Math.max(minY + 26, skyBottom - 52);
       const targetY = typeof opts.targetY === "number"
-        ? opts.targetY
-        : 46 + Math.random() * Math.max(45, Math.min(95, skyBottom - 95));
+        ? Math.max(minY, Math.min(maxY, opts.targetY))
+        : openSpot.y;
+      const targetX = openSpot.x;
+
+      // Existing lanterns already in sky start spread out across the whole sky instead of clumped!
+      const startX = opts.alreadyInSky ? openSpot.x : launchX;
       const startY = opts.alreadyInSky ? targetY : (riverBottom - 14);
+      const windDir = (hashStr(id + "_d") > 0.5 ? 1 : -1);
+      const windSpd = (0.10 + hashStr(id + "_w") * 0.16) * windDir;
+
       const obj = {
         id,
         ownerUid: opts.ownerUid || mySessionUid,
         firebaseOwnerUid: opts.firebaseOwnerUid || opts.ownerUid || mySessionUid,
         deviceId: opts.deviceId || (isMine ? myDeviceId : null),
         isPublic: !!opts.isPublic,
-        x: spawnX,
+        x: startX,
         y: startY,
+        targetX,
         targetY,
-        vy: 0.55,
+        ascending: !opts.alreadyInSky,
+        vx: windSpd,
+        vy: 0.52 + Math.random() * 0.14,
         sway: Math.random() * Math.PI * 2,
         author: author || player.name,
         wish: wish || "Chúc mừng năm mới 2027!",
         color,
-        size: isMine ? 1.28 : 1.0,
+        size: isMine ? 1.28 : 1.05,
         isMine,
         revealedToMe: isMine || !!opts.isPublic,
         sparks: [],
@@ -1304,20 +1350,31 @@ window.DANANG_2027_ENGINE = (function () {
         }
       }
 
-      // Update Sky Lanterns (smoothly rise to starry night altitude & float gently!)
+      // Update Sky Lanterns: rise smoothly, drift freely across the whole sky & softly repel so they NEVER clump!
+      const minSkyY = Math.min(skyBottom - 70, 96);
+      const maxSkyY = Math.max(minSkyY + 26, skyBottom - 50);
+
       for (const l of lanterns) {
-        const destY = l.targetY ?? 68;
-        if (l.y > destY) {
+        const destY = Math.max(minSkyY, Math.min(maxSkyY, l.targetY ?? (minSkyY + 28)));
+        if (l.ascending && l.y > destY) {
           l.y -= l.vy;
-          // Emit gentle golden sparkles while ascending
+          // Gently steer horizontally toward its open sky spot while rising!
+          if (typeof l.targetX === "number") {
+            l.x += (l.targetX - l.x) * Math.min(1, dt * 0.65);
+          }
           if (l.isMine && frameCount % 5 === 0) {
             l.sparks.push({ ox: (Math.random() - 0.5) * 8, oy: 2, life: 1 });
           }
+          if (l.y <= destY + 2) l.ascending = false;
         } else {
-          // Gently hover & drift in the night sky so user always sees their own lantern!
-          l.y = destY + Math.sin(frameCount * 0.03 + l.sway) * 4;
-          l.x += 0.06;
-          if (l.x > WORLD_W - 80) l.x = 120;
+          l.ascending = false;
+          // Gentle random breeze drifting across the entire Da Nang sky
+          l.x += (l.vx ?? 0.14);
+          l.y += Math.sin(frameCount * 0.025 + l.sway) * 0.16;
+          if (l.x < 95) { l.x = 95; l.vx = Math.abs(l.vx || 0.14); }
+          if (l.x > WORLD_W - 95) { l.x = WORLD_W - 95; l.vx = -Math.abs(l.vx || 0.14); }
+          if (l.y < minSkyY) l.y = minSkyY;
+          if (l.y > maxSkyY) l.y = maxSkyY;
         }
         if (l.sparks) {
           for (let i = l.sparks.length - 1; i >= 0; i--) {
@@ -1327,6 +1384,29 @@ window.DANANG_2027_ENGINE = (function () {
           }
         }
         if (l.highlightTimer && l.highlightTimer > 0) l.highlightTimer -= dt;
+      }
+
+      // Pairwise soft separation so lanterns NEVER overlap/clump and stay super easy to click!
+      const minSep = 82;
+      for (let i = 0; i < lanterns.length; i++) {
+        const a = lanterns[i];
+        if (a.ascending) continue;
+        for (let j = i + 1; j < lanterns.length; j++) {
+          const b = lanterns[j];
+          if (b.ascending) continue;
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const dist = Math.hypot(dx, dy) || 0.01;
+          if (dist < minSep) {
+            const push = ((minSep - dist) / minSep) * 0.75;
+            const nx = dx / dist;
+            const ny = dy / dist;
+            a.x = Math.max(95, Math.min(WORLD_W - 95, a.x - nx * push));
+            b.x = Math.max(95, Math.min(WORLD_W - 95, b.x + nx * push));
+            a.y = Math.max(minSkyY, Math.min(maxSkyY, a.y - ny * push * 0.6));
+            b.y = Math.max(minSkyY, Math.min(maxSkyY, b.y + ny * push * 0.6));
+          }
+        }
       }
 
       // Update Rockets
@@ -1446,24 +1526,24 @@ window.DANANG_2027_ENGINE = (function () {
       const sx = e.clientX - rect.left;
       const sy = e.clientY - rect.top;
 
-      // Tap on Sky -> Check Lantern first, else Launch Firework (ONLY at 00:00 GMT+7!)
+      // Tap on Sky -> Pick CLOSEST floating lantern within generous 38px hitbox, else Firework (00:00 GMT+7)
       if (sy < riverTop) {
-        // First check if user tapped a floating sky lantern!
+        let closestLantern = null;
+        let closestDist = 38;
         for (const l of lanterns) {
-          const lx = l.x - camX * 0.85;
-          if (Math.hypot(sx - lx, sy - l.y) < 30) {
-            if (l.isMine) {
-              l.highlightTimer = 6;
-              callbacks.onLanternTap && callbacks.onLanternTap(l);
-            } else if (l.revealedToMe) {
-              l.highlightTimer = 8;
-              callbacks.onLanternTap && callbacks.onLanternTap(l);
-            } else {
-              // Secret wish belonging to another player -> request permission from owner!
-              callbacks.onLanternTap && callbacks.onLanternTap(l);
-            }
-            return;
+          const lx = l.x - camX * 0.85 + Math.sin(frameCount * 0.025 + l.sway) * 7;
+          const d = Math.hypot(sx - lx, sy - l.y);
+          if (d < closestDist) {
+            closestDist = d;
+            closestLantern = l;
           }
+        }
+        if (closestLantern) {
+          if (closestLantern.isMine || closestLantern.revealedToMe) {
+            closestLantern.highlightTimer = 7;
+          }
+          callbacks.onLanternTap && callbacks.onLanternTap(closestLantern);
+          return;
         }
         if (!isPyroUnlocked()) {
           notifyPyroLocked();
