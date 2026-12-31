@@ -305,6 +305,7 @@ window.DANANG_2027_ENGINE = (function () {
         firebaseOwnerUid: opts.firebaseOwnerUid || opts.ownerUid || mySessionUid,
         deviceId: opts.deviceId || (isMine ? myDeviceId : null),
         isPublic: !!opts.isPublic,
+        isIncognito: !!opts.isIncognito,
         x: startX,
         y: startY,
         targetX,
@@ -359,6 +360,7 @@ window.DANANG_2027_ENGINE = (function () {
       releaseLantern(item.author || "Bạn bè", item.wish, item.color || "#fb923c", {
         isMine,
         isPublic: !!item.isPublic,
+        isIncognito: !!item.isIncognito,
         skipPersist: true,
         alreadyInSky: !!item.alreadyInSky,
         id: item.id,

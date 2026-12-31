@@ -31,7 +31,7 @@ if errorlevel 1 goto :err
 
 echo.
 echo ======================================================
-echo   THANH CONG! Web se cap nhat sau ~30-60 giay tai:
+echo   Ahhh kimochi~~~ Web se cap nhat sau ~30-60 giay tai:
 echo   https://namlucky.github.io/12-26-lab/
 echo ======================================================
 pause

@@ -67,6 +67,46 @@
   let connected = false;
   let playersLoaded = false;
   let joined = false;
+  let incognitoMode = false;
+  let incognitoListeners = [];
+  const myIncognitoLanternIds = new Set();
+
+  // Heuristic detection for Chrome Incognito / Edge InPrivate / Safari Private / Firefox Private
+  async function detectIncognitoMode() {
+    try {
+      // 1. Firefox Private Mode: serviceWorker is disabled
+      const ua = navigator.userAgent || "";
+      if (/Firefox/i.test(ua) && !("serviceWorker" in navigator)) {
+        return true;
+      }
+      // 2. Chromium (Chrome / Edge InPrivate) & Safari Private: drastically capped storage quota
+      if (navigator.storage && typeof navigator.storage.estimate === "function") {
+        const est = await navigator.storage.estimate();
+        const quota = Number(est && est.quota) || 0;
+        if (/Edg|Chrome|Chromium|OPR/i.test(ua)) {
+          // Normal Chrome/Edge disk quota is usually >= 10GB (mobile >= 4GB);
+          // InPrivate / Incognito uses a RAM-capped temp quota (typically ~120MB - 3.5GB)
+          const ramGb = Number(navigator.deviceMemory) || 8;
+          const capThreshold = Math.min(4.2, Math.max(1.2, ramGb * 0.55)) * 1024 * 1024 * 1024;
+          if (quota > 0 && quota < capThreshold) return true;
+        } else if (/Safari/i.test(ua) && !/Chrome|Edg/i.test(ua)) {
+          if (quota > 0 && quota < 1.2 * 1024 * 1024 * 1024) return true;
+        }
+      }
+    } catch {}
+    return false;
+  }
+
+  detectIncognitoMode().then((isInc) => {
+    incognitoMode = !!isInc;
+    incognitoListeners.forEach(fn => { try { fn(incognitoMode); } catch {} });
+    // If any lanterns were already released before detection finished, attach onDisconnect now
+    if (incognitoMode && db && connected) {
+      myIncognitoLanternIds.forEach(lid => {
+        db.ref(`world2027/lanterns/${lid}`).onDisconnect().remove().catch(() => {});
+      });
+    }
+  });
   let onlinePlayers = {}; // { [uid]: { uid, name, outfitId, x, yFrac, dir, speech, lastSeen } }
   let onlineListeners = [];
   let lastSentJson = "";
@@ -148,6 +188,11 @@
         myRef.onDisconnect().remove().catch(() => {});
         pushMyState(true);
       }
+      if (connected && incognitoMode) {
+        myIncognitoLanternIds.forEach(lid => {
+          db.ref(`world2027/lanterns/${lid}`).onDisconnect().remove().catch(() => {});
+        });
+      }
       emitOnlineChange();
     });
 
@@ -211,6 +256,7 @@
         firebaseOwnerUid: val.ownerUid || null,
         deviceId: val.deviceId || null,
         isPublic: !!val.isPublic,
+        isIncognito: !!val.isIncognito,
         author: val.author || "Bạn bè",
         wish: val.wish,
         color: val.color || "#fb923c",
@@ -229,10 +275,17 @@
 
     world.onLocalLanternRelease((item) => {
       if (!db || !item || !item.id) return;
-      db.ref(`world2027/lanterns/${item.id}`).set({
+      const lRef = db.ref(`world2027/lanterns/${item.id}`);
+      if (incognitoMode) {
+        // Incognito lanterns auto-vanish from Firebase the moment the tab disconnects!
+        myIncognitoLanternIds.add(item.id);
+        lRef.onDisconnect().remove().catch(() => {});
+      }
+      lRef.set({
         ownerUid: myUid,
         deviceId: myDeviceId,
         isPublic: !!item.isPublic,
+        isIncognito: !!incognitoMode,
         author: item.author || "Bạn",
         wish: item.wish,
         color: item.color || "#fb923c",
@@ -345,6 +398,11 @@
       if (db && joined) {
         db.ref(`world2027/players/${myUid}`).remove().catch(() => {});
       }
+      if (db && incognitoMode) {
+        myIncognitoLanternIds.forEach(lid => {
+          db.ref(`world2027/lanterns/${lid}`).remove().catch(() => {});
+        });
+      }
     };
     window.addEventListener("pagehide", cleanLeaveNow);
     window.addEventListener("beforeunload", cleanLeaveNow);
@@ -352,6 +410,11 @@
 
   window.DANANG_2027_MP = {
     getMyUid() { return myUid; },
+    isIncognito() { return incognitoMode; },
+    onIncognitoDetected(fn) {
+      incognitoListeners.push(fn);
+      if (incognitoMode) { try { fn(true); } catch {} }
+    },
     isConnected() { return connected; },
     hasPlayersSnapshot() { return playersLoaded; },
     isUidOnline(uid) {

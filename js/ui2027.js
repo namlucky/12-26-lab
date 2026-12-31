@@ -640,7 +640,7 @@
     openBoothModal("stage");
   });
 
-  // Wire Online Friends HUD Pill (binds cleanly once multiplayer2027.js loads!)
+  // Wire Online Friends HUD Pill & Incognito Warning (binds cleanly once multiplayer2027.js loads!)
   let onlineHudBound = false;
   function bindOnlineHud() {
     if (onlineHudBound || !window.DANANG_2027_MP) return;
@@ -653,6 +653,10 @@
         hudOnlineBtn.classList.add("offline");
         hudOnlineCount.innerHTML = `Offline`;
       }
+    });
+    window.DANANG_2027_MP.onIncognitoDetected((isInc) => {
+      if (!isInc) return;
+      document.getElementById("entry-incognito-warn")?.classList.remove("hidden");
     });
   }
   window.addEventListener("load", bindOnlineHud);
@@ -782,6 +786,7 @@
     // ---------------------------------------------------
     if (zoneId === "lanterns") {
       const myCount = world.getMyLanternCount();
+      const isInc = !!(window.DANANG_2027_MP && window.DANANG_2027_MP.isIncognito());
       boothCard.innerHTML = `
         <div class="modal-top">
           <div>
@@ -790,6 +795,11 @@
           </div>
           <button class="modal-close" type="button" data-close-booth="true">✕</button>
         </div>
+        ${isInc ? `
+          <div style="background:rgba(245,158,11,0.16);border:1.5px solid rgba(251,191,36,0.65);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:0.8rem;line-height:1.5;color:#fef08a;">
+            🕵️ <strong>Bạn đang sử dụng Tab Ẩn Danh!</strong> Toàn bộ dữ liệu (bao gồm <strong>điều ước &amp; đèn trời</strong> bạn thả) sẽ tự động tan biến ngay sau khi bạn thoát!
+          </div>
+        ` : ""}
         <form id="lantern-form">
           <label class="g-field">
             <span>Điều ước / Mục tiêu 2027 của bạn *</span>
@@ -916,7 +926,7 @@
               <div class="friend-info" style="flex:1;">
                 <span class="friend-swatch" style="background:${esc(l.color || "#fb923c")};"></span>
                 <div style="min-width:0;">
-                  <div class="friend-name">${esc(l.author)} <span style="font-size:0.7rem;color:#fde68a;">${l.isPublic ? "🌍 Công khai" : "🔒 Bí mật"}</span></div>
+                  <div class="friend-name">${esc(l.author)} <span style="font-size:0.7rem;color:#fde68a;">${l.isPublic ? "🌍 Công khai" : "🔒 Bí mật"}${l.isIncognito ? " • 🕵️ Ẩn danh" : ""}</span></div>
                   <div class="friend-sub">"${esc(l.wish)}"</div>
                 </div>
               </div>
