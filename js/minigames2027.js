@@ -39,6 +39,47 @@ window.MINIGAMES_2027 = (function () {
       : "Bạn";
   }
 
+  // Cross-check room against live Firebase online players -> auto-hide & purge ghost rooms!
+  function filterAndCleanRooms(openRoomsObj, dbPath, isMapPlayers = false) {
+    const db = getDb();
+    const mp = window.DANANG_2027_MP;
+    const now = Date.now();
+    const canCheckOnline = !!(mp && mp.isConnected() && mp.hasPlayersSnapshot());
+
+    return Object.values(openRoomsObj || {})
+      .filter(rm => {
+        if (!rm || !rm.code || !rm.players) return false;
+        const humanUids = isMapPlayers
+          ? Object.keys(rm.players || {})
+          : (Array.isArray(rm.players) ? rm.players.filter(p => p && !p.isBot).map(p => p.uid) : []);
+
+        if (humanUids.length === 0) {
+          if (db) db.ref(`${dbPath}/${rm.code}`).remove().catch(() => {});
+          return false;
+        }
+
+        const age = rm.updatedAt ? (now - rm.updatedAt) : 0;
+        if (age > 300000) {
+          if (db) db.ref(`${dbPath}/${rm.code}`).remove().catch(() => {});
+          return false;
+        }
+
+        if (canCheckOnline) {
+          const anyHumanOnline = humanUids.some(u => mp.isUidOnline(u));
+          if (!anyHumanOnline) {
+            // Everyone in this room has already disconnected -> purge ghost room!
+            if (db && age > 15000) {
+              db.ref(`${dbPath}/${rm.code}`).remove().catch(() => {});
+            }
+            return false;
+          }
+        }
+        return true;
+      })
+      .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))
+      .slice(0, 6);
+  }
+
   function toast(msg) {
     window.DANANG_2027_TOAST?.(msg);
   }
@@ -607,11 +648,7 @@ window.MINIGAMES_2027 = (function () {
     function renderLobby() {
       stopWatchers();
       const drawLobby = () => {
-        const now = Date.now();
-        const activeList = Object.values(openRooms)
-          .filter(r => r && r.code && r.players && Object.keys(r.players).length > 0 && (!r.updatedAt || now - r.updatedAt < 900000))
-          .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))
-          .slice(0, 6);
+        const activeList = filterAndCleanRooms(openRooms, "world2027/baucuaRooms", true);
 
         container.innerHTML = `
           <div style="text-align:center;margin-bottom:10px;">
@@ -852,6 +889,11 @@ window.MINIGAMES_2027 = (function () {
       if (!r) { renderLobby(); return; }
       const uid = getUid();
       const players = r.players || [];
+      if (db && roomRef && r.hostUid === uid) {
+        const humans = players.filter(p => p && !p.isBot).length;
+        if (humans >= 2) roomRef.onDisconnect().cancel().catch(() => {});
+        else roomRef.onDisconnect().remove().catch(() => {});
+      }
       const myIdx = players.findIndex(p => p.uid === uid);
       const isHost = r.hostUid === uid;
       const isPlaying = r.status === "playing";
@@ -1051,6 +1093,7 @@ window.MINIGAMES_2027 = (function () {
 
       roomRef = db.ref(`world2027/wordRooms/${clean}`);
       if (isCreator) {
+        roomRef.onDisconnect().remove().catch(() => {});
         roomRef.set(freshRoom).then(watchWordRoom);
       } else {
         roomRef.once("value", (snap) => {
@@ -1078,11 +1121,7 @@ window.MINIGAMES_2027 = (function () {
     function renderLobby() {
       stopWatchers();
       const drawLobby = () => {
-        const now = Date.now();
-        const activeList = Object.values(openRooms)
-          .filter(r => r && r.code && Array.isArray(r.players) && r.players.some(p => !p.isBot) && (!r.updatedAt || now - r.updatedAt < 300000))
-          .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))
-          .slice(0, 6);
+        const activeList = filterAndCleanRooms(openRooms, "world2027/wordRooms", false);
 
         container.innerHTML = `
           <div style="text-align:center;margin-bottom:12px;">
@@ -1930,6 +1969,11 @@ window.MINIGAMES_2027 = (function () {
       }
 
       syncVisualHorsesFromRoom(r);
+      if (db && roomRef && r.hostUid === getUid()) {
+        const humans = (r.players || []).filter(p => p && !p.isBot).length;
+        if (humans >= 2) roomRef.onDisconnect().cancel().catch(() => {});
+        else roomRef.onDisconnect().remove().catch(() => {});
+      }
       updateRoomChromeOnly();
       scheduleBotIfNeeded(r);
     }
@@ -1985,11 +2029,7 @@ window.MINIGAMES_2027 = (function () {
     function renderLobby() {
       stopRoomWatch(); stopListWatch();
       const drawLobbyHtml = () => {
-        const now = Date.now();
-        const activeList = Object.values(openRooms)
-          .filter(r => r && r.code && Array.isArray(r.players) && r.players.some(p => !p.isBot) && (!r.updatedAt || now - r.updatedAt < 300000))
-          .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))
-          .slice(0, 6);
+        const activeList = filterAndCleanRooms(openRooms, "world2027/ludoRooms", false);
 
         container.innerHTML = `
           <div style="text-align:center;margin-bottom:12px;">
@@ -2027,6 +2067,7 @@ window.MINIGAMES_2027 = (function () {
           if (db) {
             stopListWatch();
             roomRef = db.ref(`world2027/ludoRooms/${code}`);
+            roomRef.onDisconnect().remove().catch(() => {});
             roomRef.set(fresh).then(() => {
               roomRef.on("value", s => {
                 const val = s.val();

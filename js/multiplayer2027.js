@@ -34,6 +34,7 @@
   const myUid = getSessionUid();
   let db = null;
   let connected = false;
+  let playersLoaded = false;
   let joined = false;
   let onlinePlayers = {}; // { [uid]: { uid, name, outfitId, x, yFrac, dir, speech, lastSeen } }
   let onlineListeners = [];
@@ -122,6 +123,7 @@
     // 2. Listen to all online players in real-time
     db.ref("world2027/players").on("value", (snap) => {
       onlinePlayers = snap.val() || {};
+      playersLoaded = true;
       emitOnlineChange();
     });
 
@@ -278,6 +280,15 @@
 
   window.DANANG_2027_MP = {
     getMyUid() { return myUid; },
+    isConnected() { return connected; },
+    hasPlayersSnapshot() { return playersLoaded; },
+    isUidOnline(uid) {
+      if (!uid) return false;
+      if (uid === myUid) return true;
+      const p = onlinePlayers[uid];
+      if (!p || !p.name) return false;
+      return !p.lastSeen || (Date.now() - p.lastSeen <= 35000);
+    },
     join() {
       joined = true;
       if (db && connected) {
