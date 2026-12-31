@@ -2296,3 +2296,36 @@ button, input {
     right: 14px;
   }
 }
+
+
+/* Festive 2027 Navbar Pill & 5-Item Mobile Bottom Bar */
+.nav-link-2027 {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(236, 72, 153, 0.16));
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: #d97706 !important;
+  font-weight: 800;
+}
+
+[data-theme="dark"] .nav-link-2027 {
+  color: #fde68a !important;
+  border-color: rgba(251, 191, 36, 0.45);
+}
+
+.nav-link-2027:hover {
+  background: linear-gradient(135deg, #f59e0b, #ec4899);
+  color: #ffffff !important;
+  border-color: transparent;
+  transform: translateY(-1px);
+}
+
+@media (max-width: 768px) {
+  .mobile-bottom-nav {
+    grid-template-columns: repeat(5, 1fr);
+  }
+  .mbn-2027 {
+    color: #ea580c;
+  }
+  [data-theme="dark"] .mbn-2027 {
+    color: #fde68a;
+  }
+}

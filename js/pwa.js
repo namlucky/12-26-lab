@@ -70,6 +70,10 @@
         <span class="mbn-icon">📚</span>
         <span>Tài liệu</span>
       </a>
+      <a href="2027.html" class="mbn-item mbn-2027">
+        <span class="mbn-icon">🎆</span>
+        <span>2027</span>
+      </a>
       <a href="index.html#about" class="mbn-item">
         <span class="mbn-icon">👤</span>
         <span>Tác giả</span>
