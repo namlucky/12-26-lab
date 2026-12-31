@@ -31,17 +31,33 @@
     }
   }
 
+  function getCookie(name) {
+    try {
+      const m = document.cookie.match(new RegExp("(?:^|; )" + name + "=([^;]*)"));
+      return m ? decodeURIComponent(m[1]) : "";
+    } catch { return ""; }
+  }
+
+  function setCookie30d(name, val) {
+    try {
+      const maxAge = 60 * 60 * 24 * 30;
+      document.cookie = `${name}=${encodeURIComponent(val)}; max-age=${maxAge}; path=/; SameSite=Lax`;
+    } catch {}
+  }
+
   function getPersistentDeviceId() {
     const key = "lab_1226_device_id_2027";
+    const cKey = "lab1226_dev";
     try {
-      let d = localStorage.getItem(key);
+      let d = localStorage.getItem(key) || getCookie(cKey);
       if (!d) {
-        d = "dev_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
-        localStorage.setItem(key, d);
+        d = "dev_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 9);
       }
+      localStorage.setItem(key, d);
+      setCookie30d(cKey, d);
       return d;
     } catch {
-      return "dev_local";
+      return getCookie(cKey) || "dev_local";
     }
   }
 
@@ -330,18 +346,16 @@
         db.ref(`world2027/players/${myUid}`).onDisconnect().remove().catch(() => {});
         pushMyState(true);
       }
-      // Rebind any lanterns belonging to this device (or legacy offline lanterns with exact same name) to my live UID!
+      // Strictly rebind ONLY lanterns matching this device's secure Cookie/localStorage deviceId (never by name!)
       if (db && window.DANANG_2027_WORLD) {
-        const myName = (window.DANANG_2027_WORLD.getPlayerSnapshot().name || "").trim().toLowerCase();
         window.DANANG_2027_WORLD.getLanterns().forEach(l => {
           const ownerOnline = l.ownerUid && onlinePlayers[l.ownerUid] && (Date.now() - (onlinePlayers[l.ownerUid].lastSeen || 0) <= 35000);
           const matchDevice = l.deviceId && l.deviceId === myDeviceId && !ownerOnline;
-          const matchLegacyName = !l.deviceId && !ownerOnline && myName && String(l.author || "").trim().toLowerCase() === myName;
-          if ((matchDevice || matchLegacyName) && l.ownerUid !== myUid) {
+          if (matchDevice && l.ownerUid !== myUid) {
             l.isMine = true;
             l.ownerUid = myUid;
             l.revealedToMe = true;
-            db.ref(`world2027/lanterns/${l.id}`).update({ ownerUid: myUid, deviceId: myDeviceId }).catch(() => {});
+            db.ref(`world2027/lanterns/${l.id}`).update({ ownerUid: myUid }).catch(() => {});
           }
         });
       }

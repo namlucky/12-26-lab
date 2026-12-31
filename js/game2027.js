@@ -177,12 +177,15 @@ window.DANANG_2027_ENGINE = (function () {
 
     function getPersistentDeviceId() {
       const k = "lab_1226_device_id_2027";
+      const ck = "lab1226_dev";
       try {
-        let d = localStorage.getItem(k);
+        const m = document.cookie.match(/(?:^|; )lab1226_dev=([^;]*)/);
+        let d = localStorage.getItem(k) || (m ? decodeURIComponent(m[1]) : "");
         if (!d) {
-          d = "dev_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
-          localStorage.setItem(k, d);
+          d = "dev_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 9);
         }
+        localStorage.setItem(k, d);
+        document.cookie = `${ck}=${encodeURIComponent(d)}; max-age=${60 * 60 * 24 * 30}; path=/; SameSite=Lax`;
         return d;
       } catch {
         return "dev_local";
