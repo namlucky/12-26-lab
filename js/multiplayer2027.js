@@ -71,47 +71,20 @@
   let incognitoListeners = [];
   const myIncognitoLanternIds = new Set();
 
-  // Battle-tested Incognito / InPrivate detection for Chrome 120+, Edge InPrivate, Safari, Firefox
+  // Strict zero-false-positive Private Mode check (never misflags normal Chrome/Edge tabs!)
   async function detectIncognitoMode() {
     try {
       const ua = navigator.userAgent || "";
-      const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(ua);
-
-      // 1. Firefox Private Mode: serviceWorker is unavailable
+      // 1. Firefox Private Mode disables Service Workers
       if (/Firefox/i.test(ua) && !("serviceWorker" in navigator)) {
         return true;
       }
-
-      // 2. Chromium (Chrome / Edge / Opera / Brave) & Safari via storage.estimate()
-      if (navigator.storage && typeof navigator.storage.estimate === "function") {
-        const est = await navigator.storage.estimate();
-        const quota = Number(est && est.quota) || 0;
-        const GiB = 1024 * 1024 * 1024;
-
-        if (/Edg|Chrome|Chromium|OPR/i.test(ua)) {
-          // Chromium C++ caps Incognito temp storage well below normal 60%-of-SSD disk quota!
-          // Desktop normal Chrome/Edge reports 40GB–600GB; Incognito caps <= 10.5 GiB (or <= jsHeapSizeLimit * 2.5)
-          const heapLimit = (window.performance && performance.memory && performance.memory.jsHeapSizeLimit) || 0;
-          const threshold = isMobile
-            ? Math.max(1.5 * GiB, heapLimit ? heapLimit * 1.8 : 2.2 * GiB)
-            : Math.max(11 * GiB, heapLimit ? heapLimit * 2.6 : 11 * GiB);
-          if (quota > 0 && quota < threshold) return true;
-        } else if (/Safari/i.test(ua) && !/Chrome|Edg/i.test(ua)) {
-          if (quota > 0 && quota < 1.2 * GiB) return true;
-        }
-      }
-
-      // 3. Legacy Chromium FileSystem API fallback
-      if (typeof window.webkitRequestFileSystem === "function") {
-        const fsPrivate = await new Promise((resolve) => {
-          window.webkitRequestFileSystem(
-            window.TEMPORARY,
-            100,
-            () => resolve(false),
-            () => resolve(true)
-          );
-        });
-        if (fsPrivate) return true;
+      // 2. Browsers that strictly block localStorage writes in private mode
+      try {
+        localStorage.setItem("__1226_test__", "1");
+        localStorage.removeItem("__1226_test__");
+      } catch {
+        return true;
       }
     } catch {}
     return false;
