@@ -151,11 +151,31 @@
       emitOnlineChange();
     });
 
+    // Reclaim any lanterns belonging to this device (when old tab is offline) and ALWAYS sync my live ownerUid to Firebase!
+    function reclaimAndSyncMyLanterns() {
+      if (!db || !joined || !window.DANANG_2027_WORLD) return;
+      window.DANANG_2027_WORLD.getLanterns().forEach(l => {
+        if (!l || !l.id) return;
+        const ownerOtherTabOnline = l.ownerUid && l.ownerUid !== myUid && onlinePlayers[l.ownerUid] && (Date.now() - (onlinePlayers[l.ownerUid].lastSeen || 0) <= 35000);
+        const isMyDevice = l.deviceId && l.deviceId === myDeviceId && !ownerOtherTabOnline;
+        if (l.isMine || isMyDevice) {
+          l.isMine = true;
+          l.revealedToMe = true;
+          if (l.firebaseOwnerUid !== myUid) {
+            l.ownerUid = myUid;
+            l.firebaseOwnerUid = myUid;
+            db.ref(`world2027/lanterns/${l.id}`).update({ ownerUid: myUid }).catch(() => {});
+          }
+        }
+      });
+    }
+
     // 2. Listen to all online players in real-time
     db.ref("world2027/players").on("value", (snap) => {
       onlinePlayers = snap.val() || {};
       playersLoaded = true;
       emitOnlineChange();
+      reclaimAndSyncMyLanterns();
     });
 
     // Periodic heartbeat (12s) + stale ghost cleanup (10s)
@@ -182,12 +202,13 @@
 
       // If I returned on the same device after closing my old tab, rebind live ownerUid so friends can ask me!
       if (sameDeviceReturning && val.ownerUid !== myUid && joined) {
-        db.ref(`world2027/lanterns/${snap.key}/ownerUid`).set(myUid).catch(() => {});
+        db.ref(`world2027/lanterns/${snap.key}`).update({ ownerUid: myUid }).catch(() => {});
       }
 
       world.addRemoteLantern({
         id: snap.key,
         ownerUid: isMine ? myUid : (val.ownerUid || null),
+        firebaseOwnerUid: val.ownerUid || null,
         deviceId: val.deviceId || null,
         isPublic: !!val.isPublic,
         author: val.author || "Bạn bè",
@@ -349,13 +370,16 @@
       // Strictly rebind ONLY lanterns matching this device's secure Cookie/localStorage deviceId (never by name!)
       if (db && window.DANANG_2027_WORLD) {
         window.DANANG_2027_WORLD.getLanterns().forEach(l => {
-          const ownerOnline = l.ownerUid && onlinePlayers[l.ownerUid] && (Date.now() - (onlinePlayers[l.ownerUid].lastSeen || 0) <= 35000);
+          const ownerOnline = l.ownerUid && l.ownerUid !== myUid && onlinePlayers[l.ownerUid] && (Date.now() - (onlinePlayers[l.ownerUid].lastSeen || 0) <= 35000);
           const matchDevice = l.deviceId && l.deviceId === myDeviceId && !ownerOnline;
-          if (matchDevice && l.ownerUid !== myUid) {
+          if (l.isMine || matchDevice) {
             l.isMine = true;
             l.ownerUid = myUid;
             l.revealedToMe = true;
-            db.ref(`world2027/lanterns/${l.id}`).update({ ownerUid: myUid }).catch(() => {});
+            if (l.firebaseOwnerUid !== myUid) {
+              l.firebaseOwnerUid = myUid;
+              db.ref(`world2027/lanterns/${l.id}`).update({ ownerUid: myUid }).catch(() => {});
+            }
           }
         });
       }

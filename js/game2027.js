@@ -259,6 +259,7 @@ window.DANANG_2027_ENGINE = (function () {
       const obj = {
         id,
         ownerUid: opts.ownerUid || mySessionUid,
+        firebaseOwnerUid: opts.firebaseOwnerUid || opts.ownerUid || mySessionUid,
         deviceId: opts.deviceId || (isMine ? myDeviceId : null),
         isPublic: !!opts.isPublic,
         x: spawnX,
@@ -300,6 +301,7 @@ window.DANANG_2027_ENGINE = (function () {
       if (existing) {
         // Keep ownerUid & privacy synced if owner reconnected!
         if (item.ownerUid) existing.ownerUid = item.ownerUid;
+        if (item.firebaseOwnerUid) existing.firebaseOwnerUid = item.firebaseOwnerUid;
         if (typeof item.isPublic === "boolean") {
           existing.isPublic = item.isPublic;
           if (item.isPublic) existing.revealedToMe = true;
@@ -315,6 +317,7 @@ window.DANANG_2027_ENGINE = (function () {
         alreadyInSky: !!item.alreadyInSky,
         id: item.id,
         ownerUid: item.ownerUid || null,
+        firebaseOwnerUid: item.firebaseOwnerUid || item.ownerUid || null,
         deviceId: item.deviceId || null,
         x: typeof item.x === "number" ? item.x : (180 + Math.random() * (WORLD_W - 360))
       });
