@@ -31,6 +31,68 @@
       .replace(/"/g, "&quot;");
   }
 
+  // Salted SHA-256 Admin Auth (shared with tai-lieu.html — no plaintext password in code!)
+  const ADMIN_SESSION_KEY = "lab_1226_admin_auth_v1";
+  const ADMIN_SALT = "12-26-lab::";
+  const ADMIN_PWD_HASH = "8a0d8b8e7be39a72d5f016eec822d400718e2670a6f7367e10fd6e58b03ea938";
+
+  function sha256Hex(ascii) {
+    const rightRotate = (v, a) => (v >>> a) | (v << (32 - a));
+    const maxWord = Math.pow(2, 32);
+    let result = "";
+    const words = [];
+    const bytes = new TextEncoder().encode(ascii);
+    const bitLen = bytes.length * 8;
+    const hash = [];
+    const k = [];
+    let primeCounter = 0;
+    const isComposite = {};
+    for (let candidate = 2; primeCounter < 64; candidate++) {
+      if (!isComposite[candidate]) {
+        for (let i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+        hash[primeCounter] = (Math.pow(candidate, 0.5) * maxWord) | 0;
+        k[primeCounter++] = (Math.pow(candidate, 1 / 3) * maxWord) | 0;
+      }
+    }
+    const padded = new Uint8Array(((bytes.length + 9 + 63) >> 6) << 6);
+    padded.set(bytes);
+    padded[bytes.length] = 0x80;
+    const view = new DataView(padded.buffer);
+    view.setUint32(padded.length - 4, bitLen, false);
+    for (let i = 0; i < padded.length; i += 4) words.push(view.getUint32(i, false));
+    for (let j = 0; j < words.length;) {
+      const w = words.slice(j, (j += 16));
+      const oldHash = hash.slice(0, 8);
+      for (let i = 0; i < 64; i++) {
+        const w15 = w[i - 15], w2 = w[i - 2];
+        const a = hash[0], e = hash[4];
+        const temp1 = (hash[7] + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) + ((e & hash[5]) ^ (~e & hash[6])) + k[i] + (w[i] = i < 16 ? w[i] : (w[i - 16] + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) + w[i - 7] + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) | 0)) | 0;
+        const temp2 = ((rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]))) | 0;
+        hash.unshift((temp1 + temp2) | 0);
+        hash[4] = (hash[4] + temp1) | 0;
+      }
+      for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+    }
+    for (let i = 0; i < 8; i++) {
+      for (let j = 3; j + 1; j--) {
+        const b = (hash[i] >> (j * 8)) & 255;
+        result += (b < 16 ? "0" : "") + b.toString(16);
+      }
+    }
+    return result;
+  }
+
+  function isAdminAuthed() {
+    try { return sessionStorage.getItem(ADMIN_SESSION_KEY) === "1"; } catch { return false; }
+  }
+
+  function setAdminAuthed(on) {
+    try {
+      if (on) sessionStorage.setItem(ADMIN_SESSION_KEY, "1");
+      else sessionStorage.removeItem(ADMIN_SESSION_KEY);
+    } catch {}
+  }
+
   let toastTimer = null;
   function showToast(msg) {
     toastEl.textContent = msg;
@@ -757,9 +819,14 @@
             <button id="clear-my-lanterns" class="choice-pill" type="button">🗑️ Xóa đèn cũ</button>
           </div>
         ` : ""}
+        <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <span style="font-size:0.75rem;color:var(--muted);">Tổng số đèn đang bay: <strong>${world.getLanterns().length}</strong></span>
+          <button id="open-admin-sky" class="choice-pill" type="button">${isAdminAuthed() ? "🧹 Dọn bầu trời (Admin)" : "🔐 Quản trị bầu trời"}</button>
+        </div>
       `;
       boothModal.classList.remove("hidden");
       boothCard.querySelector("[data-close-booth]").addEventListener("click", closeBoothModal);
+      boothCard.querySelector("#open-admin-sky")?.addEventListener("click", () => openBoothModal("admin-sky"));
       boothCard.querySelector("#clear-my-lanterns")?.addEventListener("click", () => {
         world.clearMyLanterns();
         closeBoothModal();
@@ -776,6 +843,131 @@
         window.DANANG_2027_MP?.syncNow();
         closeBoothModal();
         showToast(`🏮 Đèn trời tỏa hào quang vàng của bạn đang bay lên bầu trời!`);
+      });
+      return;
+    }
+
+    // ---------------------------------------------------
+    // 1B. QUẢN TRỊ DỌN BẦU TRỜI & PHÒNG GAME (ADMIN PASSWORD PROTECTED)
+    // ---------------------------------------------------
+    if (zoneId === "admin-sky") {
+      if (!isAdminAuthed()) {
+        boothCard.innerHTML = `
+          <div class="modal-top">
+            <div>
+              <h2>🔐 Đăng Nhập Quản Trị Bầu Trời</h2>
+              <p>Chỉ tác giả 12/26 Lab mới có quyền dọn đèn trời &amp; phòng game trên Firebase.</p>
+            </div>
+            <button class="modal-close" type="button" data-close-booth="true">✕</button>
+          </div>
+          <form id="admin-sky-login">
+            <label class="g-field">
+              <span>Mật khẩu quản trị</span>
+              <input id="admin-sky-pwd" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu quản trị..." required />
+            </label>
+            <div id="admin-sky-err" class="hidden" style="color:#f87171;font-size:0.82rem;font-weight:700;margin-bottom:10px;">
+              ❌ Mật khẩu không đúng! Vui lòng thử lại.
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button type="submit" class="g-btn g-btn-gold" style="flex:1;">🔓 Mở Bảng Dọn Bầu Trời</button>
+              <button type="button" class="g-btn g-btn-ghost" id="admin-back-ln">← Quay lại</button>
+            </div>
+          </form>
+        `;
+        boothModal.classList.remove("hidden");
+        boothCard.querySelector("[data-close-booth]").addEventListener("click", closeBoothModal);
+        boothCard.querySelector("#admin-back-ln").addEventListener("click", () => openBoothModal("lanterns"));
+        const pwdIn = boothCard.querySelector("#admin-sky-pwd");
+        pwdIn?.focus();
+        boothCard.querySelector("#admin-sky-login").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const hash = sha256Hex(ADMIN_SALT + pwdIn.value.trim());
+          if (hash === ADMIN_PWD_HASH) {
+            setAdminAuthed(true);
+            showToast("🔓 Đã đăng nhập quyền Quản trị 12/26 Lab!");
+            openBoothModal("admin-sky");
+          } else {
+            boothCard.querySelector("#admin-sky-err").classList.remove("hidden");
+            pwdIn.value = "";
+            pwdIn.focus();
+          }
+        });
+        return;
+      }
+
+      const allLanterns = world.getLanterns();
+      let confirmClearAll = false;
+      boothCard.innerHTML = `
+        <div class="modal-top">
+          <div>
+            <h2>🧹 Bảng Dọn Bầu Trời (Admin 12/26 Lab)</h2>
+            <p>Xóa từng đèn test/spam hoặc dọn sạch toàn bộ bầu trời trên Firebase theo thời gian thực.</p>
+          </div>
+          <button class="modal-close" type="button" data-close-booth="true">✕</button>
+        </div>
+
+        <div class="friends-list" style="max-height:38dvh;">
+          ${allLanterns.length === 0 ? `
+            <div style="text-align:center;padding:20px 10px;color:var(--muted);font-size:0.86rem;">
+              ✨ Bầu trời hiện đang hoàn toàn sạch sẽ (0 đèn trời)!
+            </div>
+          ` : allLanterns.map(l => `
+            <div class="friend-row">
+              <div class="friend-info" style="flex:1;">
+                <span class="friend-swatch" style="background:${esc(l.color || "#fb923c")};"></span>
+                <div style="min-width:0;">
+                  <div class="friend-name">${esc(l.author)} <span style="font-size:0.7rem;color:#fde68a;">${l.isPublic ? "🌍 Công khai" : "🔒 Bí mật"}</span></div>
+                  <div class="friend-sub">"${esc(l.wish)}"</div>
+                </div>
+              </div>
+              <button type="button" class="choice-pill" style="border-color:#ef4444;color:#fca5a5;" data-admin-del="${esc(l.id)}">🗑️ Xóa</button>
+            </div>
+          `).join("")}
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button id="admin-clear-all-ln" class="g-btn g-btn-gold" style="width:100%;" type="button" ${allLanterns.length === 0 ? "disabled" : ""}>
+            🧹 Dọn sạch TẤT CẢ đèn trời (${allLanterns.length} đèn)
+          </button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="admin-clear-rooms" class="g-btn g-btn-ghost" style="flex:1;font-size:0.82rem;" type="button">🚪 Dọn sạch phòng game cũ</button>
+            <button id="admin-logout" class="g-btn g-btn-ghost" style="font-size:0.82rem;" type="button">🔒 Đăng xuất</button>
+          </div>
+        </div>
+      `;
+      boothModal.classList.remove("hidden");
+      boothCard.querySelector("[data-close-booth]").addEventListener("click", closeBoothModal);
+
+      boothCard.querySelectorAll("[data-admin-del]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const lid = btn.getAttribute("data-admin-del");
+          window.DANANG_2027_MP?.adminDeleteLantern(lid);
+          showToast("🗑️ Đã xóa chiếc đèn trời khỏi bầu trời!");
+          openBoothModal("admin-sky");
+        });
+      });
+
+      const clearAllBtn = boothCard.querySelector("#admin-clear-all-ln");
+      clearAllBtn?.addEventListener("click", () => {
+        if (!confirmClearAll) {
+          confirmClearAll = true;
+          clearAllBtn.textContent = "⚠️ Bấm lần nữa để XÁC NHẬN xóa sạch bầu trời!";
+          return;
+        }
+        window.DANANG_2027_MP?.adminClearAllLanterns();
+        showToast("🧹 Đã dọn sạch toàn bộ đèn trời trên Firebase!");
+        openBoothModal("admin-sky");
+      });
+
+      boothCard.querySelector("#admin-clear-rooms")?.addEventListener("click", () => {
+        window.DANANG_2027_MP?.adminClearAllRooms();
+        showToast("🚪 Đã dọn sạch toàn bộ phòng Bầu Cua / Nối Từ / Cá Ngựa cũ!");
+      });
+
+      boothCard.querySelector("#admin-logout")?.addEventListener("click", () => {
+        setAdminAuthed(false);
+        showToast("🔒 Đã đăng xuất quyền Quản trị.");
+        openBoothModal("lanterns");
       });
       return;
     }

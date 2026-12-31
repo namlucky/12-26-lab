@@ -166,6 +166,8 @@ window.MINIGAMES_2027 = (function () {
     let selectedMaxRounds = 5; // 5 | 10 | 0 (unlimited)
     let settledRound = -1;
     let championRewardedMatch = -1;
+    let lastRefreshedMatchId = -1;
+    let showSettings = false;
 
     function stopWatchers() {
       if (roomRef) { roomRef.off(); roomRef = null; }
@@ -184,6 +186,7 @@ window.MINIGAMES_2027 = (function () {
       } else {
         db.ref(`world2027/baucuaRooms/${code}/players/${uid}`).remove().catch(() => {});
         db.ref(`world2027/baucuaRooms/${code}/bets/${uid}`).remove().catch(() => {});
+        db.ref(`world2027/baucuaRooms/${code}/ready/${uid}`).remove().catch(() => {});
         if (roomData && roomData.hostUid === uid) {
           const [nextUid, nextP] = others[0];
           db.ref(`world2027/baucuaRooms/${code}`).update({
@@ -211,6 +214,8 @@ window.MINIGAMES_2027 = (function () {
       roomData = null;
       settledRound = -1;
       championRewardedMatch = -1;
+      lastRefreshedMatchId = -1;
+      showSettings = false;
       renderLobby();
     }
 
@@ -221,6 +226,8 @@ window.MINIGAMES_2027 = (function () {
       roomData = null;
       settledRound = -1;
       championRewardedMatch = -1;
+      lastRefreshedMatchId = -1;
+      showSettings = false;
       if (db && code) {
         db.ref(`world2027/baucuaRooms/${code}`).remove().catch(() => {});
       }
@@ -234,8 +241,22 @@ window.MINIGAMES_2027 = (function () {
     }
 
     function settleMyRoundIfNeeded(r) {
-      if (!r || (r.phase !== "revealed" && r.phase !== "finished")) return;
+      if (!r) return;
       const uid = getUid();
+
+      // Auto-refresh Xu to 1,000 when a new match starts or Host resets a deadlocked match!
+      if (r.refreshCoinsMatchId && lastRefreshedMatchId !== r.refreshCoinsMatchId) {
+        lastRefreshedMatchId = r.refreshCoinsMatchId;
+        if (getCoins() < 1000) {
+          const nc = setCoins(1000);
+          if (db && currentCode) {
+            db.ref(`world2027/baucuaRooms/${currentCode}/players/${uid}/coins`).set(nc).catch(() => {});
+          }
+          toast("🧧 Ván giải mới! Ví của bạn đã được làm mới lên 1.000 Xu Lì Xì!");
+        }
+      }
+
+      if (r.phase !== "revealed" && r.phase !== "finished") return;
       if (settledRound !== r.roundId) {
         settledRound = r.roundId;
         const myRes = r.lastResults && r.lastResults[uid];
@@ -279,31 +300,58 @@ window.MINIGAMES_2027 = (function () {
       const isFinished = r.phase === "finished";
       const maxRounds = Number(r.maxRounds || 0);
       const curRound = Number(r.roundId || 0);
+      const settings = {
+        waitAllReady: !!(r.settings && r.settings.waitAllReady),
+        allowRefill: !(r.settings && r.settings.allowRefill === false)
+      };
 
       const diceList = (r.dice || ["nai", "bau", "ga"]).map(id => BAUCUA_ITEMS.find(x => x.id === id) || BAUCUA_ITEMS[0]);
       const allBets = r.bets || {};
+      const readyMap = r.ready || {};
       const myBets = allBets[uid] || {};
+      const myBetSum = Object.values(myBets).reduce((a, b) => a + (Number(b) || 0), 0);
+      const myReady = !!readyMap[uid];
       const myLastRes = r.lastResults && r.lastResults[uid];
 
       const cellBets = {};
       BAUCUA_ITEMS.forEach(it => { cellBets[it.id] = []; });
+      let totalTableBets = 0;
       Object.entries(allBets).forEach(([pUid, bObj]) => {
         const pName = (playersMap[pUid] && playersMap[pUid].name) || "Khách";
         Object.entries(bObj || {}).forEach(([aId, amt]) => {
-          if (amt > 0 && cellBets[aId]) cellBets[aId].push({ uid: pUid, name: pName, amt });
+          const a = Number(amt) || 0;
+          if (a > 0 && cellBets[aId]) {
+            cellBets[aId].push({ uid: pUid, name: pName, amt: a });
+            totalTableBets += a;
+          }
         });
       });
 
-      // Match standings sorted by matchNet profit!
+      // Match standings & eligibility / deadlock detection!
       const matchNetMap = r.matchNet || {};
       const standings = playerEntries
-        .map(([pUid, p]) => ({
-          uid: pUid,
-          name: p.name,
-          net: Number(matchNetMap[pUid] || 0),
-          coins: pUid === uid ? coins : Number(p.coins || 0)
-        }))
+        .map(([pUid, p]) => {
+          const pCoins = pUid === uid ? coins : Number(p.coins || 0);
+          const pBetObj = allBets[pUid] || {};
+          const pBetSum = Object.values(pBetObj).reduce((a, b) => a + (Number(b) || 0), 0);
+          const canPlay = settings.allowRefill || pCoins >= 50 || pBetSum > 0;
+          return {
+            uid: pUid,
+            name: p.name,
+            net: Number(matchNetMap[pUid] || 0),
+            coins: pCoins,
+            betSum: pBetSum,
+            canPlay,
+            isReady: !!readyMap[pUid]
+          };
+        })
         .sort((a, b) => (b.net - a.net) || (b.coins - a.coins));
+
+      const eligiblePlayers = standings.filter(s => s.canPlay);
+      const readyEligibleCount = eligiblePlayers.filter(s => s.isReady).length;
+      const allEligibleReady = eligiblePlayers.length > 0 && readyEligibleCount >= eligiblePlayers.length;
+      const isDeadlock = r.phase === "betting" && !settings.allowRefill && totalTableBets === 0 && eligiblePlayers.length === 0;
+      const canHostShake = !isDeadlock && totalTableBets > 0 && (!settings.waitAllReady || allEligibleReady);
 
       const quickEmotes = ["Lên Bầu đê!! 🍐", "Tất tay Cua luôn 🦀", "Mở bát nhanh chủ sới! 🥣", "Trúng đậm rồi!! 🎉"];
 
@@ -314,18 +362,59 @@ window.MINIGAMES_2027 = (function () {
             • 👑 <strong>${esc(effectiveHostName)}</strong>
             • ${maxRounds > 0 ? `<strong style="color:#38bdf8;">Hiệp ${Math.min(maxRounds, isRevealed || isFinished ? curRound : curRound + 1)}/${maxRounds}</strong>` : "♾️ Tự do"}
           </div>
-          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-            <button id="bc-copy-code" type="button" class="choice-pill">📋 Copy mã</button>
+          <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
+            <button id="bc-settings-btn" type="button" class="choice-pill ${showSettings ? "active" : ""}" title="Cài đặt luật Sới Bầu Cua">⚙️ Luật</button>
+            <button id="bc-copy-code" type="button" class="choice-pill">📋 Mã</button>
             ${isHost ? `<button id="bc-disband" type="button" class="choice-pill" style="border-color:#ef4444;color:#fca5a5;">🗑️ Giải tán</button>` : ""}
             <button id="bc-leave" type="button" class="choice-pill">← Rời</button>
           </div>
         </div>
 
+        ${showSettings ? `
+          <div style="background:rgba(15,23,42,0.92);border:1.5px solid rgba(251,191,36,0.5);border-radius:14px;padding:12px 14px;margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <strong style="color:#fde047;font-size:0.86rem;">⚙️ Cài Đặt Luật Sới Bầu Cua ${isHost ? "(Chủ Sới)" : "(Chỉ xem)"}</strong>
+              <button id="bc-settings-close" type="button" class="choice-pill">✕</button>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:8px;font-size:0.8rem;">
+              <label style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--panel-2);padding:8px 10px;border-radius:10px;cursor:${isHost ? "pointer" : "default"};">
+                <span>⏳ <strong>Đợi mọi người chốt cược xong mới được xóc đĩa</strong></span>
+                <input id="bc-opt-wait" type="checkbox" ${settings.waitAllReady ? "checked" : ""} ${isHost ? "" : "disabled"} />
+              </label>
+
+              <label style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--panel-2);padding:8px 10px;border-radius:10px;cursor:${isHost ? "pointer" : "default"};">
+                <div>
+                  <div>🧧 <strong>Cho phép xin thêm +500 Xu giữa trận</strong></div>
+                  <div style="font-size:0.72rem;color:var(--muted);">Tắt = Hết tiền phải chờ hết giải (hoặc Reset) mới làm mới Xu!</div>
+                </div>
+                <input id="bc-opt-refill" type="checkbox" ${settings.allowRefill ? "checked" : ""} ${isHost ? "" : "disabled"} />
+              </label>
+
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--panel-2);padding:8px 10px;border-radius:10px;flex-wrap:wrap;">
+                <span>🏆 <strong>Số hiệp mỗi giải:</strong></span>
+                <div style="display:flex;gap:5px;">
+                  ${[5, 10, 0].map(n => `
+                    <button type="button" class="choice-pill ${maxRounds === n ? "active" : ""}" data-bc-set-rounds="${n}" ${isHost ? "" : "disabled"}>${n === 0 ? "♾️ Tự do" : `${n} Hiệp`}</button>
+                  `).join("")}
+                </div>
+              </div>
+
+              ${isHost ? `
+                <button id="bc-opt-reset" type="button" class="g-btn g-btn-ghost" style="width:100%;font-size:0.8rem;border-color:rgba(251,191,36,0.45);color:#fde68a;">
+                  🔄 Reset ván đấu &amp; Cấp lại 1.000 Xu cho người hết tiền
+                </button>
+              ` : ""}
+            </div>
+          </div>
+        ` : ""}
+
         <div class="room-roster">
           ${standings.map((st, idx) => `
-            <span class="roster-pill ${st.uid === uid ? "me" : ""}">
+            <span class="roster-pill ${st.uid === uid ? "me" : ""} ${settings.waitAllReady && r.phase === "betting" && st.isReady ? "active-turn" : ""}">
               ${idx === 0 && curRound > 0 ? "🥇" : st.uid === effectiveHostUid ? "👑" : "🪙"} ${esc(st.name)}
               <small style="color:${st.net > 0 ? "#86efac" : st.net < 0 ? "#fca5a5" : "#cbd5e1"};">(${st.net >= 0 ? `+${st.net}` : st.net})</small>
+              ${!st.canPlay ? `<small style="color:#f87171;">💸Hết</small>` : (settings.waitAllReady && r.phase === "betting" && st.isReady ? `<small style="color:#86efac;">✅</small>` : "")}
             </span>
           `).join("")}
         </div>
@@ -371,12 +460,27 @@ window.MINIGAMES_2027 = (function () {
 
           <div class="mg-bar" style="margin-bottom:8px;">
             <div>🪙 Ví bạn: <strong style="color:#fde047;">${coins.toLocaleString("vi-VN")}</strong></div>
-            <div style="display:flex;gap:5px;flex-wrap:wrap;">
-              ${coins < 50 && myBetTotal(r) === 0 ? `<button id="bc-refill" type="button" class="choice-pill active">🧧 +500 Xu</button>` : ""}
+            <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+              ${coins < 50 && myBetSum === 0
+                ? (settings.allowRefill
+                    ? `<button id="bc-refill" type="button" class="choice-pill active">🧧 +500 Xu</button>`
+                    : `<span style="font-size:0.72rem;color:#fca5a5;font-weight:800;">🚫 Hết Xu (chờ hết giải)</span>`)
+                : ""}
               ${[50, 100, 200, 500].map(v => `<button type="button" class="choice-pill ${chip === v ? "active" : ""}" data-chip="${v}">${v}</button>`).join("")}
               <button id="bc-clear" type="button" class="choice-pill" ${r.phase !== "betting" ? "disabled" : ""}>↺</button>
             </div>
           </div>
+
+          ${isDeadlock ? `
+            <div style="background:rgba(220,38,38,0.2);border:1.5px solid #ef4444;border-radius:12px;padding:12px;text-align:center;margin-bottom:10px;">
+              <div style="font-size:0.86rem;font-weight:900;color:#fca5a5;margin-bottom:6px;">
+                ⚠️ TRẬN ĐẤU BẾ TẮC — Tất cả người chơi đều đã hết Xu không thể đặt cược!
+              </div>
+              ${isHost
+                ? `<button id="bc-deadlock-reset" type="button" class="g-btn g-btn-gold" style="width:100%;">🔄 Chủ Sới: Reset Trận &amp; Cấp Lại 1.000 Xu cho cả phòng!</button>`
+                : `<div style="font-size:0.78rem;color:#fde68a;">⏳ Đang chờ 👑 Chủ Sới bấm Reset trận đấu...</div>`}
+            </div>
+          ` : ""}
 
           <div class="bc-grid">
             ${BAUCUA_ITEMS.map(item => {
@@ -394,15 +498,31 @@ window.MINIGAMES_2027 = (function () {
           </div>
 
           <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+            ${settings.waitAllReady && r.phase === "betting" && !isDeadlock && (coins >= 50 || myBetSum > 0) ? `
+              <button id="bc-toggle-ready" type="button" class="g-btn ${myReady ? "g-btn-ghost" : "g-btn-gold"}" style="${isHost ? "" : "flex:1;"}border-color:${myReady ? "#22c55e" : "transparent"};color:${myReady ? "#86efac" : "#fff"};">
+                ${myReady ? "✅ Đã chốt cược (Bấm để sửa)" : "✅ Chốt cược xong!"}
+              </button>
+            ` : ""}
+
             ${isHost ? (
               r.phase === "betting"
-                ? `<button id="bc-host-shake" type="button" class="g-btn g-btn-gold" style="flex:1;">🥣 Chủ Sới: Xóc Đĩa &amp; Mở Bát!</button>`
+                ? `<button id="bc-host-shake" type="button" class="g-btn ${canHostShake ? "g-btn-gold" : "g-btn-ghost"}" style="flex:1;" ${canHostShake ? "" : "disabled"}>
+                    ${isDeadlock
+                      ? "⚠️ Trận đang bế tắc (Hãy bấm Reset)"
+                      : settings.waitAllReady && !allEligibleReady
+                        ? `⏳ Đợi chốt cược (${readyEligibleCount}/${eligiblePlayers.length} người)`
+                        : "🥣 Chủ Sới: Xóc Đĩa & Mở Bát!"}
+                  </button>`
                 : r.phase === "revealed"
                   ? `<button id="bc-host-next" type="button" class="g-btn g-btn-gold" style="flex:1;">${maxRounds > 0 && curRound >= maxRounds ? "🏆 Xem Tổng Kết & Trao Cúp Vô Địch!" : `➡️ Sang Hiệp Tiếp Theo (${maxRounds > 0 ? `${curRound + 1}/${maxRounds}` : `#${curRound + 1}`})`}</button>`
                   : `<button type="button" class="g-btn g-btn-ghost" style="flex:1;" disabled>🥣 Đang xóc bát...</button>`
             ) : `
               <div style="flex:1;text-align:center;font-size:0.82rem;color:#cbd5e1;padding:8px;background:var(--panel-2);border-radius:10px;">
-                ${r.phase === "betting" ? "⏳ Hãy đặt cược! Chờ 👑 Chủ Sới bấm Mở Bát cho cả phòng..." : r.phase === "shaking" ? "🥣 Đang xóc đĩa... Hồi hộp quá!!" : "✨ Đã mở bát! Chờ 👑 Chủ Sới chuyển hiệp..."}
+                ${r.phase === "betting"
+                  ? (settings.waitAllReady
+                      ? `⏳ Đã chốt cược: ${readyEligibleCount}/${eligiblePlayers.length} người • Chờ cả phòng xong để 👑 Chủ Sới mở bát!`
+                      : "⏳ Hãy đặt cược! Chờ 👑 Chủ Sới bấm Mở Bát cho cả phòng...")
+                  : r.phase === "shaking" ? "🥣 Đang xóc đĩa... Hồi hộp quá!!" : "✨ Đã mở bát! Chờ 👑 Chủ Sới chuyển hiệp..."}
               </div>
             `}
           </div>
@@ -415,6 +535,69 @@ window.MINIGAMES_2027 = (function () {
 
       container.querySelector("#bc-leave").addEventListener("click", leaveRoom);
       container.querySelector("#bc-disband")?.addEventListener("click", disbandRoom);
+      container.querySelector("#bc-settings-btn")?.addEventListener("click", () => {
+        showSettings = !showSettings;
+        renderRoom();
+      });
+      container.querySelector("#bc-settings-close")?.addEventListener("click", () => {
+        showSettings = false;
+        renderRoom();
+      });
+
+      const doResetMatch = () => {
+        const nextMatchId = (r.matchId || 1) + 1;
+        const rematchPayload = {
+          phase: "betting",
+          roundId: 0,
+          matchId: nextMatchId,
+          refreshCoinsMatchId: nextMatchId,
+          bets: null,
+          ready: null,
+          lastResults: null,
+          matchNet: null,
+          championUid: "",
+          championName: "",
+          statusText: `🔥 Giải đấu mới (${maxRounds > 0 ? `${maxRounds} Hiệp` : "Tự do"}) bắt đầu! Ví người hết Xu đã được cấp lại 1.000 Xu!`,
+          updatedAt: Date.now()
+        };
+        showSettings = false;
+        if (db) db.ref(`world2027/baucuaRooms/${r.code}`).update(rematchPayload).catch(() => {});
+        else { Object.assign(roomData, { ...rematchPayload, bets: {}, ready: {}, matchNet: {} }); renderRoom(); }
+      };
+
+      if (isHost) {
+        container.querySelector("#bc-opt-wait")?.addEventListener("change", (e) => {
+          const val = !!e.target.checked;
+          if (db) db.ref(`world2027/baucuaRooms/${r.code}/settings/waitAllReady`).set(val).catch(() => {});
+          else { roomData.settings = { ...settings, waitAllReady: val }; renderRoom(); }
+        });
+        container.querySelector("#bc-opt-refill")?.addEventListener("change", (e) => {
+          const val = !!e.target.checked;
+          if (db) db.ref(`world2027/baucuaRooms/${r.code}/settings/allowRefill`).set(val).catch(() => {});
+          else { roomData.settings = { ...settings, allowRefill: val }; renderRoom(); }
+        });
+        container.querySelectorAll("[data-bc-set-rounds]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const n = Number(btn.getAttribute("data-bc-set-rounds"));
+            if (db) db.ref(`world2027/baucuaRooms/${r.code}/maxRounds`).set(n).catch(() => {});
+            else { roomData.maxRounds = n; renderRoom(); }
+          });
+        });
+        container.querySelector("#bc-opt-reset")?.addEventListener("click", doResetMatch);
+        container.querySelector("#bc-deadlock-reset")?.addEventListener("click", doResetMatch);
+      }
+
+      container.querySelector("#bc-toggle-ready")?.addEventListener("click", () => {
+        if (r.phase !== "betting") return;
+        if (!myReady && myBetSum <= 0) {
+          toast("👆 Hãy đặt cược ít nhất 1 cửa rồi mới bấm Chốt cược nhé!");
+          return;
+        }
+        const nextReady = !myReady;
+        if (db) db.ref(`world2027/baucuaRooms/${r.code}/ready/${uid}`).set(nextReady ? true : null).catch(() => {});
+        else { roomData.ready = roomData.ready || {}; roomData.ready[uid] = nextReady; renderRoom(); }
+      });
+
       container.querySelector("#bc-copy-code").addEventListener("click", () => {
         navigator.clipboard?.writeText(r.code);
         toast(`📋 Đã copy mã Sới Bầu Cua: ${r.code} — gửi bạn bè nhập vào chơi chung!`);
@@ -438,9 +621,11 @@ window.MINIGAMES_2027 = (function () {
         const nc = setCoins(getCoins() + refunded);
         if (db) {
           db.ref(`world2027/baucuaRooms/${r.code}/bets/${uid}`).remove().catch(() => {});
+          db.ref(`world2027/baucuaRooms/${r.code}/ready/${uid}`).remove().catch(() => {});
           db.ref(`world2027/baucuaRooms/${r.code}/players/${uid}/coins`).set(nc).catch(() => {});
         } else {
           delete roomData.bets[uid];
+          if (roomData.ready) delete roomData.ready[uid];
           renderRoom();
         }
       });
@@ -451,17 +636,22 @@ window.MINIGAMES_2027 = (function () {
           const id = b.getAttribute("data-bet");
           const cur = getCoins();
           const amt = Math.min(chip, cur);
-          if (amt <= 0) { toast("🪙 Bạn đã hết Xu trong ví! Hoàn cược hoặc xin Ông Đồ nhé."); return; }
+          if (amt <= 0) {
+            toast(settings.allowRefill ? "🪙 Bạn đã hết Xu! Hoàn cược hoặc xin Ông Đồ +500 Xu nhé." : "🚫 Bạn đã hết Xu! Luật sới tắt xin thêm giữa trận — chờ hết giải sẽ làm mới Xu.");
+            return;
+          }
           const nc = setCoins(cur - amt);
           const nextAmt = (myBets[id] || 0) + amt;
           if (db) {
             db.ref(`world2027/baucuaRooms/${r.code}/bets/${uid}/${id}`).set(nextAmt).catch(() => {});
+            db.ref(`world2027/baucuaRooms/${r.code}/ready/${uid}`).remove().catch(() => {});
             db.ref(`world2027/baucuaRooms/${r.code}/players/${uid}/coins`).set(nc).catch(() => {});
             db.ref(`world2027/baucuaRooms/${r.code}/updatedAt`).set(Date.now()).catch(() => {});
           } else {
             roomData.bets = roomData.bets || {};
             roomData.bets[uid] = roomData.bets[uid] || {};
             roomData.bets[uid][id] = nextAmt;
+            if (roomData.ready) delete roomData.ready[uid];
             renderRoom();
           }
         });
@@ -476,6 +666,10 @@ window.MINIGAMES_2027 = (function () {
       });
 
       container.querySelector("#bc-host-shake")?.addEventListener("click", () => {
+        if (!canHostShake) {
+          toast("⏳ Hãy đợi tất cả người chơi trong phòng bấm Chốt cược xong trước khi xóc đĩa!");
+          return;
+        }
         const hasAnyBet = Object.keys(allBets).length > 0;
         if (!hasAnyBet) {
           toast("👆 Chưa ai trong phòng đặt cược! Hãy đặt ít nhất 1 cửa rồi Mở Bát.");
@@ -550,30 +744,16 @@ window.MINIGAMES_2027 = (function () {
         const nextPayload = {
           phase: "betting",
           bets: null,
+          ready: null,
           lastResults: null,
           statusText: `✨ Hiệp ${curRound + 1}${maxRounds > 0 ? `/${maxRounds}` : ""} bắt đầu! Cả phòng đặt cược nào!`,
           updatedAt: Date.now()
         };
         if (db) db.ref(`world2027/baucuaRooms/${r.code}`).update(nextPayload).catch(() => {});
-        else { Object.assign(roomData, { ...nextPayload, bets: {} }); renderRoom(); }
+        else { Object.assign(roomData, { ...nextPayload, bets: {}, ready: {} }); renderRoom(); }
       });
 
-      container.querySelector("#bc-host-rematch")?.addEventListener("click", () => {
-        const rematchPayload = {
-          phase: "betting",
-          roundId: 0,
-          matchId: (r.matchId || 1) + 1,
-          bets: null,
-          lastResults: null,
-          matchNet: null,
-          championUid: "",
-          championName: "",
-          statusText: `🔥 Giải đấu mới (${maxRounds} Hiệp) bắt đầu! Đặt cược ngay!`,
-          updatedAt: Date.now()
-        };
-        if (db) db.ref(`world2027/baucuaRooms/${r.code}`).update(rematchPayload).catch(() => {});
-        else { Object.assign(roomData, { ...rematchPayload, bets: {}, matchNet: {} }); renderRoom(); }
-      });
+      container.querySelector("#bc-host-rematch")?.addEventListener("click", doResetMatch);
     }
 
     function enterRoom(code, isCreator = false) {
@@ -593,6 +773,10 @@ window.MINIGAMES_2027 = (function () {
         roundId: 0,
         matchId: 1,
         maxRounds: selectedMaxRounds,
+        settings: {
+          waitAllReady: true,
+          allowRefill: true
+        },
         dice: ["nai", "bau", "ga"],
         statusText: selectedMaxRounds > 0
           ? `🏆 Giải Bầu Cua ${selectedMaxRounds} Hiệp! Ai lãi Xu nhiều nhất sẽ VÔ ĐỊCH (+500 Xu)!`

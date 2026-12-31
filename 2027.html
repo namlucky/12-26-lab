@@ -1,8 +1,10 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#070514" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -13,9 +15,12 @@
   <title>🐉 Đà Nẵng Countdown 2027 — Pixel World • 12/26 Lab</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap"
+    rel="stylesheet" />
   <link rel="stylesheet" href="css/game2027.css?v=9" />
 </head>
+
 <body>
   <!-- Fullscreen Pixel Art Da Nang World Canvas -->
   <canvas id="world-canvas"></canvas>
@@ -26,8 +31,10 @@
       <a href="index.html" class="hud-pill" title="Quay về trang chủ 12/26 Lab">
         <span>←</span><span class="hide-sm">12/26 Lab</span>
       </a>
-      <button id="hud-sound-btn" class="hud-pill" type="button" title="Bật / Tắt âm thanh lễ hội">🔇 <span class="hide-sm">Âm thanh</span></button>
-      <button id="hud-fs-btn" class="hud-pill" type="button" title="Chế độ Toàn màn hình">⛶ <span class="hide-sm">Toàn màn hình</span></button>
+      <button id="hud-sound-btn" class="hud-pill" type="button" title="Bật / Tắt âm thanh lễ hội">🔇 <span
+          class="hide-sm">Âm thanh</span></button>
+      <button id="hud-fs-btn" class="hud-pill" type="button" title="Chế độ Toàn màn hình">⛶ <span class="hide-sm">Toàn
+          màn hình</span></button>
     </div>
 
     <div class="hud-countdown-pill" title="Đếm ngược theo giờ Việt Nam (GMT+7)">
@@ -36,11 +43,14 @@
     </div>
 
     <div class="hud-group">
-      <button id="hud-online-btn" class="hud-pill online" type="button" title="Xem danh sách bạn bè đang dạo Phố Đà Nẵng">
+      <button id="hud-online-btn" class="hud-pill online" type="button"
+        title="Xem danh sách bạn bè đang dạo Phố Đà Nẵng">
         <span class="online-dot"></span>
         <span id="hud-online-count">Đang kết nối...</span>
       </button>
-      <button id="hud-pyro-status" class="hud-pill locked" type="button" title="Pháo hoa & Cầu Rồng sẽ tự động khai hỏa đúng 00:00:00 GMT+7!">🔒 <span class="hide-sm">Khai hỏa 00:00 GMT+7</span></button>
+      <button id="hud-pyro-status" class="hud-pill locked" type="button"
+        title="Pháo hoa & Cầu Rồng sẽ tự động khai hỏa đúng 00:00:00 GMT+7!">🔒 <span class="hide-sm">Khai hỏa 00:00
+          GMT+7</span></button>
     </div>
   </header>
 
@@ -73,14 +83,17 @@
 
     <!-- Desktop Controls Hint -->
     <div class="hud-hints">
-      <strong>WASD / ↑↓←→</strong>: Đi dạo phố Bạch Đằng • <strong>E</strong>: Mở gian hàng • <strong>Chạm đèn trời</strong>: Đọc điều ước • <strong>00:00 GMT+7</strong>: Khai hỏa Pháo hoa &amp; Cầu Rồng 🐉🔥
+      <strong>WASD / ↑↓←→</strong>: Đi dạo phố Bạch Đằng • <strong>E</strong>: Mở gian hàng • <strong>Chạm đèn
+        trời</strong>: Đọc điều ước • <strong>00:00 GMT+7</strong>: Khai hỏa Pháo hoa &amp; Cầu Rồng 🐉🔥
     </div>
 
     <!-- Right Quick Action Buttons -->
     <div class="hud-right-actions">
       <button id="btn-quick-chat" class="action-circle-btn" type="button" title="Nói bong bóng thoại">💬</button>
-      <button id="btn-quick-dragon" class="action-circle-btn fire locked" type="button" title="Cầu Rồng phun lửa (Mở khóa đúng 00:00 GMT+7)">🐉</button>
-      <button id="btn-quick-fw" class="action-circle-btn locked" type="button" title="Bắn pháo hoa (Mở khóa đúng 00:00 GMT+7)">🎆</button>
+      <button id="btn-quick-dragon" class="action-circle-btn fire locked" type="button"
+        title="Cầu Rồng phun lửa (Mở khóa đúng 00:00 GMT+7)">🐉</button>
+      <button id="btn-quick-fw" class="action-circle-btn locked" type="button"
+        title="Bắn pháo hoa (Mở khóa đúng 00:00 GMT+7)">🎆</button>
     </div>
   </div>
 
@@ -97,7 +110,7 @@
       <form id="entry-form">
         <label class="g-field">
           <span>Tên nhân vật của bạn</span>
-          <input id="entry-name" type="text" maxlength="18" placeholder="Ví dụ: Bảo Nam, Minh Anh..." value="Nguyễn Bảo Nam" required />
+          <input id="entry-name" type="text" maxlength="18" placeholder="Ví dụ: Minh Anh, Hoàng Long..." required />
         </label>
 
         <div class="g-field" style="margin-bottom:6px;">
@@ -105,7 +118,8 @@
         </div>
         <div id="outfit-picker" class="outfit-grid"></div>
 
-        <label style="display:flex;align-items:center;gap:8px;font-size:0.86rem;color:var(--text-soft);margin-bottom:16px;cursor:pointer;">
+        <label
+          style="display:flex;align-items:center;gap:8px;font-size:0.86rem;color:var(--text-soft);margin-bottom:16px;cursor:pointer;">
           <input id="entry-sound" type="checkbox" checked />
           <span>🔊 Bật âm thanh pháo hoa, Rồng phun lửa &amp; nhạc Giao thừa</span>
         </label>
@@ -130,11 +144,12 @@
 
   <script src="js/audio2027.js?v=14"></script>
   <script src="js/game2027.js?v=17"></script>
-  <script src="js/minigames2027.js?v=17"></script>
-  <script src="js/ui2027.js?v=17"></script>
+  <script src="js/minigames2027.js?v=19"></script>
+  <script src="js/ui2027.js?v=18"></script>
   <!-- Firebase Realtime Multiplayer (SDK v10 Compat — Static GitHub Pages Ready) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-  <script src="js/multiplayer2027.js?v=17"></script>
+  <script src="js/multiplayer2027.js?v=18"></script>
 </body>
+
 </html>

@@ -397,6 +397,22 @@
         .filter(([, p]) => p && p.name && (!p.lastSeen || now - p.lastSeen <= 35000))
         .map(([uid, p]) => ({ ...p, uid, isMe: uid === myUid }))
         .sort((a, b) => (a.isMe ? -1 : b.isMe ? 1 : a.name.localeCompare(b.name, "vi")));
+    },
+    adminDeleteLantern(lanternId) {
+      if (!lanternId) return;
+      if (db) db.ref(`world2027/lanterns/${lanternId}`).remove().catch(() => {});
+      window.DANANG_2027_WORLD?.removeLanternById(lanternId);
+    },
+    adminClearAllLanterns() {
+      if (db) db.ref("world2027/lanterns").remove().catch(() => {});
+      const list = window.DANANG_2027_WORLD ? window.DANANG_2027_WORLD.getLanterns() : [];
+      list.forEach(l => window.DANANG_2027_WORLD?.removeLanternById(l.id));
+    },
+    adminClearAllRooms() {
+      if (!db) return;
+      db.ref("world2027/baucuaRooms").remove().catch(() => {});
+      db.ref("world2027/wordRooms").remove().catch(() => {});
+      db.ref("world2027/ludoRooms").remove().catch(() => {});
     }
   };
 
