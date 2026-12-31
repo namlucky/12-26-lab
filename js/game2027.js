@@ -175,10 +175,26 @@ window.DANANG_2027_ENGINE = (function () {
     }
     const mySessionUid = getTabSessionUid();
 
+    function getPersistentDeviceId() {
+      const k = "lab_1226_device_id_2027";
+      try {
+        let d = localStorage.getItem(k);
+        if (!d) {
+          d = "dev_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
+          localStorage.setItem(k, d);
+        }
+        return d;
+      } catch {
+        return "dev_local";
+      }
+    }
+    const myDeviceId = getPersistentDeviceId();
+
     // Sky lanterns ONLY appear when real users release them (zero auto-spawned NPC lanterns!)
-    // Match by session UID so opening 2 tabs on the same PC lets Tab 2 see Tab 1's lantern as another player's secret!
     function initLanterns() {
       lanterns.length = 0;
+      // When Firebase is active, world2027/lanterns is the live shared source of truth!
+      if (typeof window.firebase !== "undefined") return;
       let saved = [];
       try {
         saved = JSON.parse(localStorage.getItem(LANTERNS_KEY) || "[]");
@@ -189,6 +205,8 @@ window.DANANG_2027_ENGINE = (function () {
         lanterns.push({
           id: item.id || `mine_${idx}`,
           ownerUid: mySessionUid,
+          deviceId: myDeviceId,
+          isPublic: !!item.isPublic,
           x: typeof item.x === "number" ? item.x : (220 + ((idx * 137) % (WORLD_W - 440))),
           y: alt,
           targetY: alt,
@@ -237,7 +255,9 @@ window.DANANG_2027_ENGINE = (function () {
       const startY = opts.alreadyInSky ? targetY : (riverBottom - 14);
       const obj = {
         id,
-        ownerUid: opts.ownerUid || null,
+        ownerUid: opts.ownerUid || mySessionUid,
+        deviceId: opts.deviceId || (isMine ? myDeviceId : null),
+        isPublic: !!opts.isPublic,
         x: spawnX,
         y: startY,
         targetY,
@@ -248,17 +268,19 @@ window.DANANG_2027_ENGINE = (function () {
         color,
         size: isMine ? 1.28 : 1.0,
         isMine,
-        revealedToMe: isMine,
+        revealedToMe: isMine || !!opts.isPublic,
         sparks: [],
         highlightTimer: 0
       };
       lanterns.push(obj);
       if (isMine && !opts.skipPersist) {
-        saveLanternLocally({ id: obj.id, ownerUid: mySessionUid, x: Math.round(obj.x), author: obj.author, wish: obj.wish, color: obj.color });
+        saveLanternLocally({ id: obj.id, ownerUid: mySessionUid, deviceId: myDeviceId, isPublic: obj.isPublic, x: Math.round(obj.x), author: obj.author, wish: obj.wish, color: obj.color });
         window.AUDIO_2027?.playChime();
         if (netLanternCallback) {
           netLanternCallback({
             id: obj.id,
+            deviceId: myDeviceId,
+            isPublic: obj.isPublic,
             author: obj.author,
             wish: obj.wish,
             color: obj.color,
@@ -271,14 +293,26 @@ window.DANANG_2027_ENGINE = (function () {
 
     function addRemoteLantern(item) {
       if (!item || !item.wish) return;
-      if (item.id && lanterns.some(l => l.id === item.id)) return;
+      const existing = item.id ? lanterns.find(l => l.id === item.id) : null;
+      if (existing) {
+        // Keep ownerUid & privacy synced if owner reconnected!
+        if (item.ownerUid) existing.ownerUid = item.ownerUid;
+        if (typeof item.isPublic === "boolean") {
+          existing.isPublic = item.isPublic;
+          if (item.isPublic) existing.revealedToMe = true;
+        }
+        if (item.isMine !== undefined) existing.isMine = !!item.isMine;
+        return;
+      }
       const isMine = !!item.isMine;
       releaseLantern(item.author || "Bạn bè", item.wish, item.color || "#fb923c", {
         isMine,
+        isPublic: !!item.isPublic,
         skipPersist: true,
         alreadyInSky: !!item.alreadyInSky,
         id: item.id,
         ownerUid: item.ownerUid || null,
+        deviceId: item.deviceId || null,
         x: typeof item.x === "number" ? item.x : (180 + Math.random() * (WORLD_W - 360))
       });
     }

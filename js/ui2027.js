@@ -333,6 +333,14 @@
     }
 
     // Another player's lantern!
+    if (lantern.isPublic) {
+      openWishResultModal({
+        title: `🏮 Điều ước công khai của ${lantern.author}`,
+        wish: lantern.wish,
+        accepted: true
+      });
+      return;
+    }
     if (lantern.revealedToMe) {
       openWishResultModal({
         title: `✨ Điều ước của ${lantern.author}`,
@@ -734,6 +742,13 @@
               <option value="#f472b6">🩷 Hồng hạnh phúc</option>
             </select>
           </label>
+          <label class="g-field">
+            <span>Quyền xem điều ước trên đèn</span>
+            <select id="lantern-privacy">
+              <option value="secret">🔒 Bí mật — Ai ấn vào phải hỏi xin phép tôi trước!</option>
+              <option value="public">🌍 Công khai — Mọi người bấm vào đọc được ngay (kể cả khi tôi thoát)</option>
+            </select>
+          </label>
           <button type="submit" class="g-btn g-btn-gold" style="width:100%;">🏮 Thả Đèn Trời ngay từ vị trí của bạn!</button>
         </form>
         ${myCount > 0 ? `
@@ -754,8 +769,9 @@
         e.preventDefault();
         const wish = boothCard.querySelector("#lantern-wish").value.trim();
         const color = boothCard.querySelector("#lantern-color").value;
+        const isPublic = boothCard.querySelector("#lantern-privacy")?.value === "public";
         if (!wish) return;
-        world.releaseLantern(playerName, wish, color, { isMine: true });
+        world.releaseLantern(playerName, wish, color, { isMine: true, isPublic });
         world.setPlayerSpeech("🏮 Đã thả đèn ước nguyện 2027!");
         window.DANANG_2027_MP?.syncNow();
         closeBoothModal();

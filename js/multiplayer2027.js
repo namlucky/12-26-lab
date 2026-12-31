@@ -31,7 +31,22 @@
     }
   }
 
+  function getPersistentDeviceId() {
+    const key = "lab_1226_device_id_2027";
+    try {
+      let d = localStorage.getItem(key);
+      if (!d) {
+        d = "dev_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
+        localStorage.setItem(key, d);
+      }
+      return d;
+    } catch {
+      return "dev_local";
+    }
+  }
+
   const myUid = getSessionUid();
+  const myDeviceId = getPersistentDeviceId();
   let db = null;
   let connected = false;
   let playersLoaded = false;
@@ -138,23 +153,38 @@
       pushMyState(false);
     });
 
-    // 4. Shared Sky Lanterns (ONLY real user lanterns!)
+    // 4. Shared Sky Lanterns (ONLY real user lanterns + auto-reclaim when owner returns!)
     const lanternsRef = db.ref("world2027/lanterns");
-    lanternsRef.limitToLast(45).on("child_added", (snap) => {
+
+    function handleRemoteLanternSnap(snap) {
       const val = snap.val();
       if (!val || !val.wish) return;
       const isOld = val.createdAt && (Date.now() - val.createdAt > 16000);
+      const ownerOtherTabOnline = val.ownerUid && val.ownerUid !== myUid && onlinePlayers[val.ownerUid] && (Date.now() - (onlinePlayers[val.ownerUid].lastSeen || 0) <= 35000);
+      const sameDeviceReturning = val.deviceId && val.deviceId === myDeviceId && !ownerOtherTabOnline;
+      const isMine = val.ownerUid === myUid || sameDeviceReturning;
+
+      // If I returned on the same device after closing my old tab, rebind live ownerUid so friends can ask me!
+      if (sameDeviceReturning && val.ownerUid !== myUid && joined) {
+        db.ref(`world2027/lanterns/${snap.key}/ownerUid`).set(myUid).catch(() => {});
+      }
+
       world.addRemoteLantern({
         id: snap.key,
-        ownerUid: val.ownerUid || null,
+        ownerUid: isMine ? myUid : (val.ownerUid || null),
+        deviceId: val.deviceId || null,
+        isPublic: !!val.isPublic,
         author: val.author || "Bạn bè",
         wish: val.wish,
         color: val.color || "#fb923c",
         x: typeof val.x === "number" ? val.x : 420,
-        isMine: val.ownerUid === myUid,
+        isMine,
         alreadyInSky: isOld
       });
-    });
+    }
+
+    lanternsRef.limitToLast(45).on("child_added", handleRemoteLanternSnap);
+    lanternsRef.limitToLast(45).on("child_changed", handleRemoteLanternSnap);
 
     lanternsRef.on("child_removed", (snap) => {
       world.removeLanternById(snap.key);
@@ -164,6 +194,8 @@
       if (!db || !item || !item.id) return;
       db.ref(`world2027/lanterns/${item.id}`).set({
         ownerUid: myUid,
+        deviceId: myDeviceId,
+        isPublic: !!item.isPublic,
         author: item.author || "Bạn",
         wish: item.wish,
         color: item.color || "#fb923c",
@@ -174,9 +206,12 @@
 
     world.onLocalLanternClear(() => {
       if (!db) return;
-      lanternsRef.orderByChild("ownerUid").equalTo(myUid).once("value", (snap) => {
+      lanternsRef.once("value", (snap) => {
         snap.forEach((child) => {
-          child.ref.remove().catch(() => {});
+          const v = child.val();
+          if (v && (v.ownerUid === myUid || v.deviceId === myDeviceId)) {
+            child.ref.remove().catch(() => {});
+          }
         });
       });
     });
@@ -294,6 +329,21 @@
       if (db && connected) {
         db.ref(`world2027/players/${myUid}`).onDisconnect().remove().catch(() => {});
         pushMyState(true);
+      }
+      // Rebind any lanterns belonging to this device (or legacy offline lanterns with exact same name) to my live UID!
+      if (db && window.DANANG_2027_WORLD) {
+        const myName = (window.DANANG_2027_WORLD.getPlayerSnapshot().name || "").trim().toLowerCase();
+        window.DANANG_2027_WORLD.getLanterns().forEach(l => {
+          const ownerOnline = l.ownerUid && onlinePlayers[l.ownerUid] && (Date.now() - (onlinePlayers[l.ownerUid].lastSeen || 0) <= 35000);
+          const matchDevice = l.deviceId && l.deviceId === myDeviceId && !ownerOnline;
+          const matchLegacyName = !l.deviceId && !ownerOnline && myName && String(l.author || "").trim().toLowerCase() === myName;
+          if ((matchDevice || matchLegacyName) && l.ownerUid !== myUid) {
+            l.isMine = true;
+            l.ownerUid = myUid;
+            l.revealedToMe = true;
+            db.ref(`world2027/lanterns/${l.id}`).update({ ownerUid: myUid, deviceId: myDeviceId }).catch(() => {});
+          }
+        });
       }
     },
     syncNow() {
