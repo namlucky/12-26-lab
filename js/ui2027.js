@@ -844,6 +844,10 @@
       });
       boothCard.querySelector("#lantern-form").addEventListener("submit", (e) => {
         e.preventDefault();
+        if (world.getMyLanternCount() >= 3) {
+          showToast("⚠️ Mỗi người tối đa 3 đèn trời đang bay để bầu trời luôn đẹp (hãy bấm 'Xóa đèn cũ' nếu muốn thả mới)!");
+          return;
+        }
         const wish = boothCard.querySelector("#lantern-wish").value.trim();
         const color = boothCard.querySelector("#lantern-color").value;
         const isPublic = boothCard.querySelector("#lantern-privacy")?.value === "public";

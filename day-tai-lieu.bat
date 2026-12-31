@@ -38,7 +38,7 @@ if errorlevel 1 goto :err
 
 echo.
 echo ======================================================
-echo   DA DAY TAI LIEU THANH CONG!
+echo   Sugoiiii!! DA DAY TAI LIEU THANH CONG!
 echo   Xem tai: https://namlucky.github.io/12-26-lab/tai-lieu.html
 echo ======================================================
 pause
